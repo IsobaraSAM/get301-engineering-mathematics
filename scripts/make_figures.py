@@ -1,6 +1,6 @@
 """Figures for the GET 301 study pack (hand drawn xkcd style, muted palette)."""
 import sys, os
-sys.path.insert(0, "/var/minis/skills/futia/scripts")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

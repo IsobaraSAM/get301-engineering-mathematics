@@ -27,7 +27,7 @@ an official publication, and the title page says so.
 
 ```sh
 python3 scripts/make_figures.py
-python3 /var/minis/skills/futia/scripts/course_build.py check GET301_Engineering_Mathematics.tex
+python3 scripts/course_build.py check GET301_Engineering_Mathematics.tex
 python3 scripts/check_printed_values.py GET301_Engineering_Mathematics.pdf get301
 ```
 

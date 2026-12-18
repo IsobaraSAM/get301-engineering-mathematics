@@ -1,0 +1,285 @@
+% FUTIA master template, restrained house style
+% One accent color per course, numbered Definition/Example/Remark,
+% thin rule boxed final answers, no filled color boxes.
+%
+% To start a new course: change \accentcolor and the title page
+% fields below, then write one worked example at a time, test
+% compiling after every addition rather than writing the whole
+% document before the first compile.
+
+\documentclass[11pt]{report}
+
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+% ----------------------------------------------------------------
+% Course identity. This is the only block that should change
+% between courses: one accent color, used only for chapter
+% numbers, rule lines, and running heads, never as a fill.
+% ----------------------------------------------------------------
+\definecolor{accent}{HTML}{3C5A6E} % swap per course, e.g. Titanium Blue 3B6EA5, Skyward navy 1C3A5E
+\newcommand{\coursecode}{COURSE 000}
+\newcommand{\coursetitle}{Course Title Here}
+\newcommand{\coursetheme}{Theme Name}
+
+% ----------------------------------------------------------------
+% Chapter style: accent colored number, thin accent rule beneath
+% ----------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\Huge}
+  {\color{accent}\LARGE\chaptertitlename\ \thechapter}
+  {8pt}
+  {\color{black}}
+  [{\vspace{2pt}\titlerule[0.8pt]\vspace{6pt}}]
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\setlength{\headheight}{22pt}
+
+% ----------------------------------------------------------------
+% Running heads: accent colored, course code on the left, section
+% name on the right, thin accent rule under the header
+% ----------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\small\color{accent}\coursecode}
+\fancyhead[R]{\small\color{accent}\nouppercase{\rightmark}}
+\fancyfoot[C]{\small\thepage}
+
+% ----------------------------------------------------------------
+% Numbered theorem-like environments, Kreyszig / Boyce-DiPrima
+% style: plain text, bold numbered header, no box, no fill. These
+% three share one counter so they read as one running sequence.
+% ----------------------------------------------------------------
+\newtheorem{concept}{Concept}[section]
+\newtheorem{definition}[concept]{Definition}
+\newtheorem{example}[concept]{Example}
+\newtheorem{remark}[concept]{Remark}
+\theoremstyle{plain}
+
+% ----------------------------------------------------------------
+% Solution and Check: unnumbered run in labels, follow an Example
+% ----------------------------------------------------------------
+\newcommand{\Solution}{\par\smallskip\noindent\textbf{\textit{Solution.}}\ }
+\newcommand{\Verify}{\par\smallskip\noindent\textbf{\textit{Check.}}\ }
+
+% ----------------------------------------------------------------
+% Assumption box: thin full border, no fill, for flagging missing
+% or ambiguous source data instead of silently guessing
+% ----------------------------------------------------------------
+\newtcolorbox{assumptionbox}{
+  enhanced, colback=white, colframe=black!70, boxrule=0.4pt,
+  arc=0pt, outer arc=0pt, left=6pt, right=6pt, top=6pt, bottom=6pt,
+  before skip=8pt, after skip=8pt
+}
+\newcommand{\AssumptionLabel}{\textbf{\textit{Assumption.}}\ }
+
+% ----------------------------------------------------------------
+% Final answer box: top and bottom rule only, no sides, no fill
+% ----------------------------------------------------------------
+\newtcolorbox{finalanswer}{
+  enhanced, colback=white, colframe=black, boxrule=0pt,
+  toprule=0.8pt, bottomrule=0.8pt, left=4pt, right=4pt,
+  top=6pt, bottom=6pt, before skip=10pt, after skip=10pt
+}
+\newcommand{\FinalAnswerLabel}{\textbf{Final answer.}\ }
+
+% ----------------------------------------------------------------
+% Flashcard: a question and answer pair for a revision section,
+% separated by a hairline rule in a muted tint of the accent color.
+% No box, no fill, consistent with the rest of the restrained style.
+% ----------------------------------------------------------------
+\newcommand{\flashcard}[2]{%
+  \noindent\textbf{Q.} #1\par
+  \smallskip\noindent\textbf{A.} #2\par
+  \smallskip\noindent{\color{accent!35}\rule{\linewidth}{0.4pt}}\par
+  \smallskip
+}
+
+\begin{document}
+
+% ================= TITLE PAGE =================
+% Corner brackets plus a plain disclaimer line replace a filled
+% banner or a crest. Nothing on this page names an institution or
+% claims an instructor wrote it; these are independent study notes.
+\begin{titlepage}
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[accent, line width=0.8pt]
+      ([xshift=1.3cm,yshift=-1.3cm]current page.north west) -- ++(1.1,0);
+    \draw[accent, line width=0.8pt]
+      ([xshift=1.3cm,yshift=-1.3cm]current page.north west) -- ++(0,-1.1);
+    \draw[accent, line width=0.8pt]
+      ([xshift=-1.3cm,yshift=1.3cm]current page.south east) -- ++(-1.1,0);
+    \draw[accent, line width=0.8pt]
+      ([xshift=-1.3cm,yshift=1.3cm]current page.south east) -- ++(0,1.1);
+  \end{tikzpicture}
+  \centering
+  \vspace*{3.4cm}
+  {\small\scshape\color{accent} deep problem set solutions}\\[0.6cm]
+  {\color{accent}\rule{0.38\linewidth}{0.8pt}}\\[0.55cm]
+  {\Huge\bfseries \coursecode}\\[0.3cm]
+  {\LARGE \coursetitle}\\[0.6cm]
+  {\color{accent}\rule{0.38\linewidth}{0.8pt}}\\[1.3cm]
+  {\large\itshape \coursetheme\ theme}
+  \vfill
+  {\small independent study notes, not an official course publication}\\[0.3cm]
+  {\small Generated \today}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\chapter{Worked Example Pattern}
+
+This chapter shows the environments this template provides. Copy
+this chapter's pattern per question, filling in real content, and do
+not leave any box or section as a placeholder in the delivered
+document.
+
+\begin{definition}
+A quantity that appears repeatedly across a module is worth stating
+once as a definition, in plain prose, before it is used inside a
+worked example.
+\end{definition}
+
+\begin{example}
+\label{ex:demo}
+A block of mass $m$ rests on a rough horizontal surface. A force
+$F$ is \textbf{applied at an angle above the horizontal}. Find
+the normal reaction $N$ and the friction force $f$ required to keep
+the block in equilibrium.
+\end{example}
+
+\Solution
+The bold phrase is the cue: an angled applied force on a body
+otherwise at rest signals a force balance question, not a kinematics
+one. Theory first: resolve every force along the horizontal and
+vertical axes before touching numbers, since the FUTIA process asks
+for the governing relation to be stated before any computation.
+
+\begin{center}
+\includegraphics[width=0.5\textwidth]{../sample/figures/demo_fbd.png}
+\end{center}
+
+Vertical equilibrium gives $N = mg - F\sin\theta$. Horizontal
+equilibrium gives $f = F\cos\theta$.
+
+\begin{assumptionbox}
+\AssumptionLabel The surface is treated as rigid and the block as a
+point mass, with $\theta$ and $F$ left as symbols rather than fixed
+numbers, so the result applies to any combination of the two.
+\end{assumptionbox}
+
+\Verify
+A second route to the same result: summing moments about the
+block's center should return zero independently of the force
+balance above. It does here, which cross verifies the force
+equations rather than trusting a single method.
+
+\begin{finalanswer}
+\FinalAnswerLabel $N = mg - F\sin\theta$, \quad $f = F\cos\theta$
+\end{finalanswer}
+
+\begin{remark}
+This equilibrium only holds up to the point where $F\cos\theta$
+exceeds the maximum available static friction, $\mu_s N$. Past that
+threshold the block begins to slide, friction switches to its
+kinetic value, and the force balance above no longer describes the
+motion.
+\end{remark}
+
+\section{Formula Sheet}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Relation \\
+\midrule
+Equilibrium (vertical) & $N = mg - F\sin\theta$ \\
+Equilibrium (horizontal) & $f = F\cos\theta$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Formula Guide}
+
+Knowing a formula and knowing when to reach for it are different
+skills, and this is the table that covers the second one. Pair it
+with marking the cue phrase in a question in bold, the way the
+example above marks the one that tells you a force balance applies.
+
+\begin{center}
+\begin{tabular}{@{}p{3.1cm}p{4.9cm}p{4.9cm}@{}}
+\toprule
+Formula & Use when & Common pitfall \\
+\midrule
+$N = mg - F\sin\theta$ &
+the question gives a force applied at an angle above the horizontal
+on a body otherwise at rest &
+treating $F\sin\theta$ as adding to the weight instead of reducing
+the normal reaction \\
+$f = F\cos\theta$ &
+the question asks for the friction needed to hold equilibrium, not
+the most friction available &
+confusing this with $\mu N$, the maximum static friction, which
+answers a different question \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Unit Conversion Table}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & From & To \\
+\midrule
+Stress / pressure & 1 ksi & 6.895 MPa \\
+Length & 1 ft & 0.3048 m \\
+Force & 1 lb & 4.448 N \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{In-Betweens}
+
+The small, easy to skip lines worth keeping on their own, pulled out
+of the longer text above rather than left buried in it.
+
+\begin{itemize}[leftmargin=1.2em, itemsep=4pt]
+\item $N$ here is not simply $mg$. Forgetting to subtract
+$F\sin\theta$ when the applied force has an upward component is one
+of the most common marks lost on this question type.
+\item $\theta$ here is measured from the horizontal. Some sources
+measure the same angle from the vertical instead, which swaps which
+trig function belongs where, so check the diagram's convention
+before reusing a formula from another text.
+\end{itemize}
+
+\section{Flashcards}
+
+A short revision pass over the chapter, question on top, answer
+below. Add one per fact worth drilling on its own; this is not a
+restatement of the worked example; it is the chapter reduced to
+bare recall.
+
+\flashcard{What two equations govern a body held in equilibrium by
+an angled applied force on a rough surface?}{$N = mg - F\sin\theta$
+and $f = F\cos\theta$, from resolving vertically and horizontally.}
+
+\flashcard{What breaks the equilibrium analysis above?}{$F\cos\theta$
+exceeding the maximum static friction $\mu_s N$; past that point the
+block slides and kinetic friction applies instead.}
+
+\end{document}
