@@ -1,7 +1,7 @@
 # GET 301 build, verification report (2026-12-18)
 
 Deliverable: /var/minis/shared/projects/get301/doc/get301.pdf
-70 pages, A4, 1,513,796 bytes, sha256 aa18a5f39622ab05 (the timestamp inside a rebuild changes the hash; the page content is the same).
+70 pages, A4, 1,514,235 bytes, sha256 aa18a5f39622ab05 (the timestamp inside a rebuild changes the hash; the page content is the same).
 Source: doc/get301.tex, assembled from head.tex and body.tex, ch2.tex to
 ch7.tex, end.tex by `cat`; figures in doc/figures, generator in
 doc/scripts/make_figures.py.
