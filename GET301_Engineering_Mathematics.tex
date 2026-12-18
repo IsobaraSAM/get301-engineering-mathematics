@@ -1,0 +1,4237 @@
+% FUTIA master template, restrained house style
+% One accent color per course, numbered Definition/Example/Remark,
+% thin rule boxed final answers, no filled color boxes.
+%
+% To start a new course: change \accentcolor and the title page
+% fields below, then write one worked example at a time, test
+% compiling after every addition rather than writing the whole
+% document before the first compile.
+
+\documentclass[11pt]{report}
+
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+% ----------------------------------------------------------------
+% Course identity. This is the only block that should change
+% between courses: one accent color, used only for chapter
+% numbers, rule lines, and running heads, never as a fill.
+% ----------------------------------------------------------------
+\definecolor{accent}{HTML}{1F4747} % swap per course, e.g. Titanium Blue 3B6EA5, Skyward navy 1C3A5E
+\newcommand{\coursecode}{GET 301}
+\newcommand{\coursetitle}{Engineering Mathematics III}
+\newcommand{\coursetheme}{Deep Teal}
+
+% ----------------------------------------------------------------
+% Chapter style: accent colored number, thin accent rule beneath
+% ----------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\Huge}
+  {\color{accent}\LARGE\chaptertitlename\ \thechapter}
+  {8pt}
+  {\color{black}}
+  [{\vspace{2pt}\titlerule[0.8pt]\vspace{6pt}}]
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\setlength{\headheight}{22pt}
+
+% ----------------------------------------------------------------
+% Running heads: accent colored, course code on the left, section
+% name on the right, thin accent rule under the header
+% ----------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\small\color{accent}\coursecode}
+\fancyhead[R]{\small\color{accent}\nouppercase{\rightmark}}
+\fancyfoot[C]{\small\thepage}
+
+% ----------------------------------------------------------------
+% Numbered theorem-like environments, Kreyszig / Boyce-DiPrima
+% style: plain text, bold numbered header, no box, no fill. These
+% three share one counter so they read as one running sequence.
+% ----------------------------------------------------------------
+\newtheorem{concept}{Concept}[section]
+\newtheorem{definition}[concept]{Definition}
+\newtheorem{example}[concept]{Example}
+\newtheorem{remark}[concept]{Remark}
+\theoremstyle{plain}
+
+% ----------------------------------------------------------------
+% Solution and Check: unnumbered run in labels, follow an Example
+% ----------------------------------------------------------------
+\newcommand{\Solution}{\par\smallskip\noindent\textbf{\textit{Solution.}}\ }
+\newcommand{\Verify}{\par\smallskip\noindent\textbf{\textit{Check.}}\ }
+
+% ----------------------------------------------------------------
+% Assumption box: thin full border, no fill, for flagging missing
+% or ambiguous source data instead of silently guessing
+% ----------------------------------------------------------------
+\newtcolorbox{assumptionbox}{
+  enhanced, colback=white, colframe=black!70, boxrule=0.4pt,
+  arc=0pt, outer arc=0pt, left=6pt, right=6pt, top=6pt, bottom=6pt,
+  before skip=8pt, after skip=8pt
+}
+\newcommand{\AssumptionLabel}{\textbf{\textit{Assumption.}}\ }
+
+% ----------------------------------------------------------------
+% Final answer box: top and bottom rule only, no sides, no fill
+% ----------------------------------------------------------------
+\newtcolorbox{finalanswer}{
+  enhanced, colback=white, colframe=black, boxrule=0pt,
+  toprule=0.8pt, bottomrule=0.8pt, left=4pt, right=4pt,
+  top=6pt, bottom=6pt, before skip=10pt, after skip=10pt
+}
+\newcommand{\FinalAnswerLabel}{\textbf{Final answer.}\ }
+
+% ----------------------------------------------------------------
+% Flashcard: a question and answer pair for a revision section,
+% separated by a hairline rule in a muted tint of the accent color.
+% No box, no fill, consistent with the rest of the restrained style.
+% ----------------------------------------------------------------
+\newcommand{\flashcard}[2]{%
+  \noindent\textbf{Q.} #1\par
+  \smallskip\noindent\textbf{A.} #2\par
+  \smallskip\noindent{\color{accent!35}\rule{\linewidth}{0.4pt}}\par
+  \smallskip
+}
+
+\begin{document}
+
+% ================= TITLE PAGE =================
+% Corner brackets plus a plain disclaimer line replace a filled
+% banner or a crest. Nothing on this page names an institution or
+% claims an instructor wrote it; these are independent study notes.
+\begin{titlepage}
+  \centering
+  \vspace*{3.4cm}
+  {\small\scshape\color{accent} deep problem set solutions}\\[0.6cm]
+  {\color{accent}\rule{0.38\linewidth}{0.8pt}}\\[0.55cm]
+  {\Huge\bfseries \coursecode}\\[0.3cm]
+  {\LARGE \coursetitle}\\[0.6cm]
+  {\color{accent}\rule{0.38\linewidth}{0.8pt}}\\[1.3cm]
+  {\large\itshape \coursetheme\ theme}
+  \vfill
+  {\small independent study notes, not an official course publication}\\[0.3cm]
+  {\small Generated \today}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\chapter*{Preface and conventions}
+\addcontentsline{toc}{chapter}{Preface and conventions}
+
+These notes cover the scope of GET 301 Engineering Mathematics III: matrices and
+linear systems, analytical and solid geometry, eigenvalues and eigenvectors, and
+coordinate transformation. Two closing chapters extend the same material to
+functions of several variables and to optimisation in engineering design.
+
+Each chapter states the governing theory before any computation, works the
+examples in full, and checks every numeric result by a second route. Short
+sections at the end of each chapter gather the formulas, the small facts worth
+keeping on their own, and a flashcard revision pass.
+
+The conventions used throughout are the ones in the lecture notes:
+
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt]
+\item Matrices are named by capital letters, $A$, $B$, $C$, and their entries by
+$a_{ij}$, the entry in row $i$ and column $j$.
+\item A vector is a column vector unless stated otherwise, written $\mathbf{x}$.
+\item In spherical coordinates the triple is $(r,\theta,\phi)$, with $\theta$ the
+polar angle measured from the positive $z$-axis and $\phi$ the azimuthal angle
+measured in the $xy$-plane from the positive $x$-axis. Some textbooks swap the
+two names, so check the definition before using a formula from another book.
+\item Angles are in radians in the calculus, and in degrees where the working
+shows the degree sign.
+\end{itemize}
+
+\chapter{Matrices, Determinants and\\Linear Systems}
+
+A matrix is the natural language of a system of linear equations. The rules that
+look arbitrary at first (conformability for multiplication, the sign pattern in a
+determinant, the transpose in the adjoint) all come from one place: a matrix is a
+linear map between coordinate spaces, and the algebra mirrors how such maps
+compose. This chapter builds that algebra from the definitions, then uses the
+inverse to solve simultaneous equations and closes with problems where the matrix
+method is the practical tool.
+
+\section{Matrices and their order}
+
+\begin{definition}
+A matrix is a rectangular array of numbers arranged in rows and columns. A matrix
+with $m$ rows and $n$ columns has order $m\times n$ and is written
+$A=[a_{ij}]$, where $a_{ij}$ is the entry in row $i$, column $j$.
+\end{definition}
+
+The general form of an $m\times n$ matrix is
+\[
+A=\begin{bmatrix}
+a_{11} & a_{12} & \cdots & a_{1n}\\
+a_{21} & a_{22} & \cdots & a_{2n}\\
+\vdots & \vdots & \ddots & \vdots\\
+a_{m1} & a_{m2} & \cdots & a_{mn}
+\end{bmatrix}.
+\]
+Two matrices are equal only when they have the same order and every
+corresponding entry matches, $a_{ij}=b_{ij}$ for all $i,j$. The total number of
+entries is $mn$, which is why a square matrix always has a perfect square count
+and a rectangular matrix never does.
+
+\begin{example}
+For the matrix
+\[
+A=\begin{bmatrix} 1 & 2 & 3\\ 4 & 5 & 6 \end{bmatrix}
+\]
+state the order, the value of $a_{12}$, $a_{21}$ and $a_{23}$, and the number of
+elements. Identify the \textbf{position of the entry} $a_{23}$.
+\end{example}
+
+\Solution
+The matrix has 2 rows and 3 columns, so its order is $2\times 3$.
+Reading row $i$ then column $j$: $a_{12}=2$ (row 1, column 2), $a_{21}=4$ (row
+2, column 1), and $a_{23}=6$ (row 2, column 3). The number of elements is
+$mn=2\times 3=6$.
+
+\Verify
+The count can be checked by putting the matrix in words: two rows of three
+entries gives $3+3=6$ entries, matching $mn$. The row index of $a_{23}$ is 2,
+which does not exceed the two rows, and its column index is 3, which does not
+exceed the three columns, so the position exists.
+
+\begin{finalanswer}
+\FinalAnswerLabel order $2\times 3$; $a_{12}=2$, $a_{21}=4$, $a_{23}=6$; 6 elements.
+\end{finalanswer}
+
+\section{Types of matrices}
+
+Special patterns of entries get their own names because they behave specially
+under the operations that follow. Table~\ref{tab:types} collects the types met in
+the course.
+
+\begin{table}[htbp]
+\centering
+\caption{Types of matrices}
+\label{tab:types}
+\begin{tabular}{@{}p{3.2cm}p{5.6cm}p{4.4cm}@{}}
+\toprule
+Type & Condition & Example \\
+\midrule
+Row matrix & one row, order $1\times n$ & $\begin{bmatrix}8 & -4 & 10\end{bmatrix}$ \\
+Column matrix & one column, order $m\times 1$ & $\begin{bmatrix}2\\-1\\5\end{bmatrix}$ \\
+Rectangular & $m\neq n$ & $\begin{bmatrix}1&2&3\\4&5&6\end{bmatrix}$ \\
+Square & $m=n$ & $\begin{bmatrix}2&0\\-1&3\end{bmatrix}$ \\
+Zero & every entry is 0 & $\begin{bmatrix}0&0\\0&0\end{bmatrix}$ \\
+Diagonal & square, off-diagonal entries 0 & $\begin{bmatrix}4&0&0\\0&5&0\\0&0&7\end{bmatrix}$ \\
+Identity & diagonal with every diagonal entry 1 & $\begin{bmatrix}1&0\\0&1\end{bmatrix}$ \\
+Triangular & square, zeros above or below the diagonal & $\begin{bmatrix}2&1\\0&3\end{bmatrix}$ \\
+Symmetric & $A^{T}=A$ & $\begin{bmatrix}1&2\\2&4\end{bmatrix}$ \\
+Skew-symmetric & $A^{T}=-A$, diagonal zeros & $\begin{bmatrix}0&3\\-3&0\end{bmatrix}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}
+Classify each matrix and give its order:
+\[
+P=\begin{bmatrix}2&0&0\\0&5&0\\0&0&7\end{bmatrix},\quad
+Q=\begin{bmatrix}1&2&3\\4&5&6\end{bmatrix},\quad
+R=\begin{bmatrix}2\\-1\\5\end{bmatrix},\quad
+S=\begin{bmatrix}0&0&0&0\\0&0&0&0\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+$P$ is square of order $3\times 3$ with every off-diagonal entry zero and all
+diagonal entries equal to their own values (not all 1), so $P$ is a diagonal
+matrix. $Q$ has $2\neq 3$, so it is rectangular of order $2\times 3$. $R$ has
+one column and three rows, a column matrix of order $3\times 1$. $S$ has every
+entry zero, so it is the zero matrix of order $2\times 4$.
+
+\Verify
+Check each claim against its defining condition. $P$: three rows and three
+columns, so square; the entries $p_{12},p_{13},p_{21},p_{23},p_{31},p_{32}$ are
+all 0, so diagonal. $Q$: 2 rows, 3 columns, unequal. $R$: 1 column. $S$: all
+eight entries 0. The identity is the diagonal matrix whose diagonal is all 1, so
+$P$ is not the identity.
+
+\begin{finalanswer}
+\FinalAnswerLabel $P$ diagonal $3\times3$; $Q$ rectangular $2\times3$;
+$R$ column $3\times1$; $S$ zero $2\times4$.
+\end{finalanswer}
+
+\section{Addition, subtraction and scalar multiplication}
+
+Two matrices are added or subtracted only when they have the same order; the
+result is obtained entry by entry. Multiplying by a scalar $k$ multiplies every
+entry by $k$ and leaves the order unchanged. Both operations inherit the usual
+laws: $A+B=B+A$, $(A+B)+C=A+(B+C)$, $A+0=A$, and $k(A+B)=kA+kB$.
+
+\begin{example}
+Given
+\[
+A=\begin{bmatrix}1&2\\3&4\end{bmatrix},\qquad
+B=\begin{bmatrix}5&6\\7&8\end{bmatrix},
+\]
+find $A+B$, $A-B$ and $3A-2B$.
+\end{example}
+
+\Solution
+Add and subtract entry by entry:
+\[
+A+B=\begin{bmatrix}1+5&2+6\\3+7&4+8\end{bmatrix}=\begin{bmatrix}6&8\\10&12\end{bmatrix},
+\qquad
+A-B=\begin{bmatrix}1-5&2-6\\3-7&4-8\end{bmatrix}
+=\begin{bmatrix}-4&-4\\-4&-4\end{bmatrix}.
+\]
+For $3A-2B$, form $3A$ and $2B$ first:
+\[
+3A=\begin{bmatrix}3&6\\9&12\end{bmatrix},\quad
+2B=\begin{bmatrix}10&12\\14&16\end{bmatrix},\quad
+3A-2B=\begin{bmatrix}3-10&6-12\\9-14&12-16\end{bmatrix}
+=\begin{bmatrix}-7&-6\\-5&-4\end{bmatrix}.
+\]
+
+\Verify
+Recover $A$ from $A+B$ by subtracting $B$:
+$\begin{bmatrix}6&8\\10&12\end{bmatrix}-\begin{bmatrix}5&6\\7&8\end{bmatrix}
+=\begin{bmatrix}1&2\\3&4\end{bmatrix}$, which is $A$. For the linear
+combination, entry $(1,1)$ is $3(1)-2(5)=-7$, matching the matrix above.
+
+\begin{finalanswer}
+\FinalAnswerLabel
+$A+B=\begin{bmatrix}6&8\\10&12\end{bmatrix}$,\quad
+$A-B=\begin{bmatrix}-4&-4\\-4&-4\end{bmatrix}$,\quad
+$3A-2B=\begin{bmatrix}-7&-6\\-5&-4\end{bmatrix}$.
+\end{finalanswer}
+
+\section{Matrix multiplication}
+
+\begin{definition}
+The product $AB$ is defined when the number of columns of $A$ equals the number
+of rows of $B$. If $A$ is $m\times n$ and $B$ is $n\times p$, then $AB$ is
+$m\times p$, with $\displaystyle (AB)_{ij}=\sum_{k=1}^{n}a_{ik}b_{kj}$.
+\end{definition}
+
+The rule is row of $A$ dotted with column of $B$. The inner dimensions $n$ must
+agree, and the outer dimensions $m$ and $p$ give the order of the result.
+
+\begin{example}
+Let
+\[
+A=\begin{bmatrix}1&2&3\\4&5&6\end{bmatrix},\qquad
+B=\begin{bmatrix}7\\8\\9\end{bmatrix}.
+\]
+Find $AB$ and state whether $BA$ exists.
+\end{example}
+
+\Solution
+$A$ is $2\times3$ and $B$ is $3\times1$. The inner dimensions are both 3, so
+$AB$ exists and is $2\times1$:
+\[
+AB=\begin{bmatrix}(1)(7)+(2)(8)+(3)(9)\\(4)(7)+(5)(8)+(6)(9)\end{bmatrix}
+=\begin{bmatrix}7+16+27\\28+40+54\end{bmatrix}
+=\begin{bmatrix}50\\122\end{bmatrix}.
+\]
+For $BA$ the first matrix $B$ has 1 column while the second $A$ has 2 rows. Since
+$1\neq 2$, the product $BA$ is not defined.
+
+\Verify
+Recompute the second entry of $AB$ as $4\cdot7+5\cdot8+6\cdot9=28+40+54=122$,
+agreeing with the first pass. The order check is a second, independent test:
+$AB$ must be $2\times1$, and the entries computed are two numbers.
+
+\begin{finalanswer}
+\FinalAnswerLabel
+$AB=\begin{bmatrix}50\\122\end{bmatrix}$; $BA$ is not defined.
+\end{finalanswer}
+
+Matrix multiplication is not commutative in general. The next example shows both
+products existing and differing.
+
+\begin{example}
+With
+\[
+A=\begin{bmatrix}1&2\\3&4\end{bmatrix},\qquad
+B=\begin{bmatrix}2&0\\1&2\end{bmatrix},
+\]
+compute $AB$ and $BA$ and compare.
+\end{example}
+
+\Solution
+\[
+AB=\begin{bmatrix}(1)(2)+(2)(1)&(1)(0)+(2)(2)\\(3)(2)+(4)(1)&(3)(0)+(4)(2)\end{bmatrix}
+=\begin{bmatrix}4&4\\10&8\end{bmatrix},
+\]
+\[
+BA=\begin{bmatrix}(2)(1)+(0)(3)&(2)(2)+(0)(4)\\(1)(1)+(2)(3)&(1)(2)+(2)(4)\end{bmatrix}
+=\begin{bmatrix}2&4\\7&10\end{bmatrix}.
+\]
+The two products differ, so $AB\neq BA$.
+
+\Verify
+Take the transpose of $AB$ and compare with $B^{T}A^{T}$:
+\[
+(AB)^{T}=\begin{bmatrix}4&10\\4&8\end{bmatrix},\qquad
+B^{T}A^{T}=\begin{bmatrix}2&1\\0&2\end{bmatrix}
+\begin{bmatrix}1&3\\2&4\end{bmatrix}
+=\begin{bmatrix}4&10\\4&8\end{bmatrix}.
+\]
+The two agree, which checks the multiplication independently of the first pass.
+
+\begin{finalanswer}
+\FinalAnswerLabel
+$AB=\begin{bmatrix}4&4\\10&8\end{bmatrix}$,\quad
+$BA=\begin{bmatrix}2&4\\7&10\end{bmatrix}$;\quad $AB\neq BA$.
+\end{finalanswer}
+
+\begin{remark}
+Matrix multiplication is associative, $A(BC)=(AB)C$, and distributes over
+addition, but it is not commutative and has no general cancellation law: $AB=AC$
+does not imply $B=C$ unless $A$ is invertible. Powers follow the usual
+convention, $A^{2}=AA$, and $A^{0}=I$ for a square matrix.
+\end{remark}
+
+\section{The transpose of a matrix}
+
+The transpose $A^{T}$ is obtained by interchanging the rows and the columns of
+$A$: the first row becomes the first column, the second row the second column,
+and so on. If $A$ is $m\times n$, then $A^{T}$ is $n\times m$.
+
+For conformable matrices:
+\[
+(A^{T})^{T}=A,\qquad (A+B)^{T}=A^{T}+B^{T},\qquad
+(kA)^{T}=kA^{T},\qquad (AB)^{T}=B^{T}A^{T}.
+\]
+The last rule reverses the order, which is the single most common mistake in
+transpose algebra.
+
+\begin{example}
+Find the transpose of
+\[
+A=\begin{bmatrix}3&2&1\\6&5&4\end{bmatrix}.
+\]
+State how the order changes and check the result by transposing again.
+\end{example}
+
+\Solution
+Each column becomes a row:
+\[
+A^{T}=\begin{bmatrix}3&6\\2&5\\1&4\end{bmatrix}.
+\]
+The order changes from $2\times3$ to $3\times2$, so transposing again must
+return $2\times3$.
+
+\Verify
+Transposing $A^{T}$ gives back the first row $(3,2,1)$ and second row
+$(6,5,4)$, which is $A$. Checking the entry $a_{23}=4$: it should appear as the
+$(3,2)$ entry of $A^{T}$, and indeed $(A^{T})_{32}=4$.
+
+\begin{finalanswer}
+\FinalAnswerLabel
+$A^{T}=\begin{bmatrix}3&6\\2&5\\1&4\end{bmatrix}$, of order $3\times2$.
+\end{finalanswer}
+
+\section{Determinants}
+
+The determinant is a scalar defined only for a square matrix. For a $2\times2$
+matrix,
+\[
+\det(A)=|A|=\begin{vmatrix}a&b\\c&d\end{vmatrix}=ad-bc.
+\]
+For a $3\times3$ matrix, expansion along the first row gives
+\[
+|A|=a_{11}\begin{vmatrix}a_{22}&a_{23}\\a_{32}&a_{33}\end{vmatrix}
+-a_{12}\begin{vmatrix}a_{21}&a_{23}\\a_{31}&a_{33}\end{vmatrix}
++a_{13}\begin{vmatrix}a_{21}&a_{22}\\a_{31}&a_{32}\end{vmatrix}.
+\]
+The $2\times2$ determinants left behind are the minors, and each carries the
+sign $(+,-,+)$ along the row. A matrix whose determinant is zero is called
+singular.
+
+\begin{definition}
+For a square matrix $A$, the minor $M_{ij}$ is the determinant of the matrix
+left after deleting row $i$ and column $j$. The cofactor is
+$C_{ij}=(-1)^{i+j}M_{ij}$. The signs form the checkerboard
+\[
+\begin{bmatrix}+&-&+\\-&+&-\\+&-&+\end{bmatrix}.
+\]
+\end{definition}
+
+\begin{example}
+Find the determinant of
+\[
+A=\begin{bmatrix}5&2&1\\0&6&3\\8&4&7\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+Expand along the first row:
+\[
+\det(A)=5\begin{vmatrix}6&3\\4&7\end{vmatrix}
+-2\begin{vmatrix}0&3\\8&7\end{vmatrix}
++1\begin{vmatrix}0&6\\8&4\end{vmatrix}.
+\]
+Each $2\times2$ determinant is evaluated directly:
+\[
+\det(A)=5(42-12)-2(0-24)+1(0-48)=5(30)+48-48=150.
+\]
+
+\Verify
+Expand instead along the second row, where the first entry is zero:
+\[
+\det(A)=-0\cdot M_{21}+6\begin{vmatrix}5&1\\8&7\end{vmatrix}
+-3\begin{vmatrix}5&2\\8&4\end{vmatrix}
+=6(35-8)-3(20-16)=162-12=150.
+\]
+The second expansion uses different minors and returns the same value.
+
+\begin{finalanswer}
+\FinalAnswerLabel $\det(A)=150$.
+\end{finalanswer}
+
+\begin{example}
+Evaluate the determinant of
+\[
+B=\begin{bmatrix}1&2&3\\0&1&4\\5&6&0\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+Expand along the first row:
+\[
+|B|=1\begin{vmatrix}1&4\\6&0\end{vmatrix}
+-2\begin{vmatrix}0&4\\5&0\end{vmatrix}
++3\begin{vmatrix}0&1\\5&6\end{vmatrix}
+=1(0-24)-2(0-20)+3(0-5).
+\]
+Therefore $|B|=-24+40-15=1$.
+
+\Verify
+Expand along the first column:
+\[
+|B|=1\begin{vmatrix}1&4\\6&0\end{vmatrix}
+-0\begin{vmatrix}2&3\\6&0\end{vmatrix}
++5\begin{vmatrix}2&3\\1&4\end{vmatrix}
+=(0-24)+5(8-3)=-24+25=1.
+\]
+The two expansions agree.
+
+\begin{finalanswer}
+\FinalAnswerLabel $\det(B)=1$.
+\end{finalanswer}
+
+\section{Properties of determinants}
+
+For square matrices of the same order:
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
+\item $|A|=|A^{T}|$. Transposition does not change the determinant.
+\item $|AB|=|A|\,|B|$. The determinant of a product is the product of the determinants.
+\item Interchanging two rows or two columns changes the sign of the determinant.
+\item If two rows or two columns are identical, the determinant is zero.
+\item Multiplying a row or a column by a scalar $k$ multiplies the determinant by $k$.
+\item If every entry of one row is zero, the determinant is zero.
+\end{enumerate}
+
+Property 2 is worth checking on a pair of small matrices, because it is the basis
+of the rule that a product of invertible matrices is invertible.
+
+\begin{example}
+Verify $|AB|=|A|\,|B|$ for
+\[
+A=\begin{bmatrix}1&2\\3&4\end{bmatrix},\qquad
+B=\begin{bmatrix}2&0\\1&2\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+First the individual determinants:
+$|A|=(1)(4)-(2)(3)=4-6=-2$ and $|B|=(2)(2)-(0)(1)=4$.
+The product matrix, from the earlier multiplication example, is
+\[
+AB=\begin{bmatrix}4&4\\10&8\end{bmatrix},\qquad
+|AB|=(4)(8)-(4)(10)=32-40=-8.
+\]
+On the other side, $|A|\,|B|=(-2)(4)=-8$.
+
+\Verify
+The equality $|AB|=-8=|A|\,|B|$ is a direct numeric check of the property.
+Independently, $|(AB)^{T}|=|AB|$ since a determinant equals its transpose
+determinant, and $(AB)^T$ was already computed as $\begin{bmatrix}4&10\\4&8\end{bmatrix}$
+whose determinant is $32-40=-8$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $|AB|=-8$, $|A|\,|B|=(-2)(4)=-8$, so $|AB|=|A|\,|B|$.
+\end{finalanswer}
+
+\begin{remark}
+The determinant of a $2\times2$ matrix is the signed area of the parallelogram
+spanned by its rows, and of a $3\times3$ matrix the signed volume of the
+parallelepiped spanned by its rows. The sign records orientation, and a zero
+determinant means the span is flat: the rows are linearly dependent and the
+matrix cannot be inverted. Figure~\ref{fig:detarea} shows the $2\times2$ case.
+\end{remark}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/det_area.png}
+\caption{The two rows of a $2\times2$ matrix span a parallelogram whose area equals the absolute value of the determinant. Here the rows are $(3,1)$ and $(1,2)$, and the area is $|3\cdot2-1\cdot1|=5$.}
+\label{fig:detarea}
+\end{figure}
+
+\section{Cofactors, the adjoint and the inverse}
+
+The adjoint of a square matrix is the transpose of its cofactor matrix,
+$\operatorname{adj}(A)=C^{T}$. Together with the determinant it produces the
+inverse:
+\[
+A^{-1}=\frac{\operatorname{adj}(A)}{\det(A)},\qquad \det(A)\neq 0.
+\]
+The definition is verified by the multiplication $A\operatorname{adj}(A)=\det(A)I$.
+
+\begin{example}
+Find the cofactor matrix and the adjoint of
+\[
+A=\begin{bmatrix}2&3&5\\4&1&6\\1&4&0\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+Compute each cofactor as sign times the minor:
+\[
+\begin{aligned}
+C_{11}&=+\begin{vmatrix}1&6\\4&0\end{vmatrix}=0-24=-24,&
+C_{12}&=-\begin{vmatrix}4&6\\1&0\end{vmatrix}=-(0-6)=6,\\
+C_{13}&=+\begin{vmatrix}4&1\\1&4\end{vmatrix}=16-1=15,&
+C_{21}&=-\begin{vmatrix}3&5\\4&0\end{vmatrix}=-(0-20)=20,\\
+C_{22}&=+\begin{vmatrix}2&5\\1&0\end{vmatrix}=0-5=-5,&
+C_{23}&=-\begin{vmatrix}2&3\\1&4\end{vmatrix}=-(8-3)=-5,\\
+C_{31}&=+\begin{vmatrix}3&5\\1&6\end{vmatrix}=18-5=13,&
+C_{32}&=-\begin{vmatrix}2&5\\4&6\end{vmatrix}=-(12-20)=8,\\
+C_{33}&=+\begin{vmatrix}2&3\\4&1\end{vmatrix}=2-12=-10.&
+\end{aligned}
+\]
+The cofactor matrix and its transpose, the adjoint, are
+\[
+C=\begin{bmatrix}-24&6&15\\20&-5&-5\\13&8&-10\end{bmatrix},\qquad
+\operatorname{adj}(A)=C^{T}=\begin{bmatrix}-24&20&13\\6&-5&8\\15&-5&-10\end{bmatrix}.
+\]
+
+\Verify
+Multiply the first row of $A$ by the first column of the adjoint:
+$2(-24)+3(6)+5(15)=-48+18+75=45$. The $(1,2)$ entry of the product is
+$2(20)+3(-5)+5(-5)=40-15-25=0$. The product $A\operatorname{adj}(A)$ is
+therefore the diagonal matrix with every diagonal entry $45$, that is
+$45I=\det(A)\,I$. This confirms the cofactor signs.
+
+\begin{finalanswer}
+\FinalAnswerLabel
+$C=\begin{bmatrix}-24&6&15\\20&-5&-5\\13&8&-10\end{bmatrix}$,\quad
+$\operatorname{adj}(A)=\begin{bmatrix}-24&20&13\\6&-5&8\\15&-5&-10\end{bmatrix}$.
+\end{finalanswer}
+
+\begin{definition}
+A square matrix $A$ is invertible when there is a matrix $A^{-1}$ with
+$AA^{-1}=A^{-1}A=I$. It exists if and only if $\det(A)\neq 0$, and it is unique.
+For a $2\times2$ matrix,
+\[
+\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1}
+=\frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}.
+\]
+\end{definition}
+
+\begin{example}
+Find the inverse of
+\[
+A=\begin{bmatrix}2&1\\5&3\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+Here $a=2$, $b=1$, $c=5$, $d=3$, so $ad-bc=6-5=1\neq0$. The formula gives
+\[
+A^{-1}=\frac{1}{1}\begin{bmatrix}3&-1\\-5&2\end{bmatrix}
+=\begin{bmatrix}3&-1\\-5&2\end{bmatrix}.
+\]
+
+\Verify
+Multiply both ways:
+\[
+\begin{bmatrix}2&1\\5&3\end{bmatrix}\begin{bmatrix}3&-1\\-5&2\end{bmatrix}
+=\begin{bmatrix}6-5&-2+2\\15-15&-5+6\end{bmatrix}=I,
+\]
+and the reverse product gives $I$ as well because the inverse of an inverse is
+the matrix itself.
+
+\begin{finalanswer}
+\FinalAnswerLabel
+$A^{-1}=\begin{bmatrix}3&-1\\-5&2\end{bmatrix}$.
+\end{finalanswer}
+
+\begin{example}
+Using the adjoint found in the previous example, write the inverse of
+\[
+A=\begin{bmatrix}2&3&5\\4&1&6\\1&4&0\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+Expand the determinant along the first row:
+\[
+|A|=2(0-24)-3(0-6)+5(16-1)=-48+18+75=45.
+\]
+With $\operatorname{adj}(A)=C^{T}$ from the cofactor working,
+\[
+A^{-1}=\frac{1}{45}\begin{bmatrix}-24&20&13\\6&-5&8\\15&-5&-10\end{bmatrix}
+=\begin{bmatrix}-\tfrac{8}{15}&\tfrac{4}{9}&\tfrac{13}{45}\\[2pt]
+\tfrac{2}{15}&-\tfrac{1}{9}&\tfrac{8}{45}\\[2pt]
+\tfrac{1}{3}&-\tfrac{1}{9}&-\tfrac{2}{9}\end{bmatrix}.
+\]
+
+\Verify
+Multiply row 1 of $A$ by column 1 of the adjoint:
+$2(-24)+3(6)+5(15)=-48+18+75=45$. Row 1 times column 2 gives
+$(2)(20)+(3)(-5)+(5)(-5)=40-15-25=0$, and row 2 times column 2 gives
+$4(20)+1(-5)+6(-5)=80-5-30=45$. Every diagonal entry of the product comes out
+as 45 and every off-diagonal entry as 0, so $AA^{-1}=I$.
+
+\begin{finalanswer}
+\FinalAnswerLabel
+$A^{-1}=\dfrac{1}{45}\begin{bmatrix}-24&20&13\\6&-5&8\\15&-5&-10\end{bmatrix}$.
+\end{finalanswer}
+
+\begin{remark}
+An alternative second method for the inverse is row reduction of the augmented
+matrix $[A\mid I]$ until the left block becomes $I$; the right block is then
+$A^{-1}$. The cofactor route is shorter for $2\times2$ and $3\times3$ matrices
+by hand, while row reduction is the practical choice beyond $3\times3$ because
+the cofactor count grows factorially.
+\end{remark}
+
+\section{Solving simultaneous equations with the inverse}
+
+A system of $n$ linear equations in $n$ unknowns can be written
+\[
+AX=B,
+\]
+where $A$ is the $n\times n$ coefficient matrix, $X$ the column of unknowns and
+$B$ the column of constants. When $\det(A)\neq0$ the system has the unique
+solution
+\[
+X=A^{-1}B.
+\]
+When $\det(A)=0$ the matrix is singular and the system has either no solution
+or infinitely many.
+
+\begin{example}
+Solve the system
+\[
+\begin{aligned}
+x_1+2x_2+x_3&=4,\\
+3x_1-4x_2-2x_3&=2,\\
+5x_1+3x_2+5x_3&=-1.
+\end{aligned}
+\]
+\end{example}
+
+\Solution
+In matrix form,
+\[
+A=\begin{bmatrix}1&2&1\\3&-4&-2\\5&3&5\end{bmatrix},\quad
+X=\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix},\quad
+B=\begin{bmatrix}4\\2\\-1\end{bmatrix}.
+\]
+The determinant is
+\[
+|A|=1(-20+6)-2(15+10)+1(9+20)=-14-50+29=-35.
+\]
+The cofactor matrix and the adjoint are
+\[
+C=\begin{bmatrix}-14&-25&29\\-7&0&7\\0&5&-10\end{bmatrix},\quad
+\operatorname{adj}(A)=C^{T}=\begin{bmatrix}-14&-7&0\\-25&0&5\\29&7&-10\end{bmatrix},
+\]
+so
+\[
+A^{-1}=-\frac{1}{35}\begin{bmatrix}-14&-7&0\\-25&0&5\\29&7&-10\end{bmatrix}.
+\]
+Multiplying by $B$:
+\[
+X=-\frac{1}{35}\begin{bmatrix}-14(4)-7(2)+0\\-25(4)+0+5(-1)\\29(4)+7(2)-10(-1)\end{bmatrix}
+=-\frac{1}{35}\begin{bmatrix}-70\\-105\\140\end{bmatrix}
+=\begin{bmatrix}2\\3\\-4\end{bmatrix}.
+\]
+Hence $x_1=2$, $x_2=3$, $x_3=-4$.
+
+\Verify
+Substitute back into the original equations:
+\[
+2+2(3)+(-4)=4,\quad 3(2)-4(3)-2(-4)=2,\quad 5(2)+3(3)+5(-4)=-1.
+\]
+All three hold, which confirms the solution independently of the inverse.
+
+\begin{finalanswer}
+\FinalAnswerLabel $x_1=2$, $x_2=3$, $x_3=-4$.
+\end{finalanswer}
+
+\begin{example}
+Solve $2x+3y=8$ and $x-y=1$ by the matrix inverse.
+\end{example}
+
+\Solution
+Write
+\[
+A=\begin{bmatrix}2&3\\1&-1\end{bmatrix},\qquad
+B=\begin{bmatrix}8\\1\end{bmatrix},\qquad
+\det(A)=(2)(-1)-(3)(1)=-5.
+\]
+The inverse of the $2\times2$ matrix is
+\[
+A^{-1}=\frac{1}{-5}\begin{bmatrix}-1&-3\\-1&2\end{bmatrix}
+=\begin{bmatrix}\tfrac{1}{5}&\tfrac{3}{5}\\[2pt]\tfrac{1}{5}&-\tfrac{2}{5}\end{bmatrix}.
+\]
+Therefore
+\[
+X=\begin{bmatrix}\tfrac{1}{5}&\tfrac{3}{5}\\[2pt]\tfrac{1}{5}&-\tfrac{2}{5}\end{bmatrix}
+\begin{bmatrix}8\\1\end{bmatrix}
+=\begin{bmatrix}\tfrac{11}{5}\\[2pt]\tfrac{6}{5}\end{bmatrix},
+\]
+so $x=11/5$ and $y=6/5$.
+
+\Verify
+Substitute: $2(11/5)+3(6/5)=22/5+18/5=40/5=8$ and $11/5-6/5=5/5=1$.
+Both equations are satisfied.
+
+\begin{finalanswer}
+\FinalAnswerLabel $x=\dfrac{11}{5}=2.2$, $y=\dfrac{6}{5}=1.2$.
+\end{finalanswer}
+
+\begin{remark}
+Cramer's rule reaches the same answer through $n$ determinants. For the
+$3\times3$ system above, $x=\det(A_1)/\det(A)=(-70)/(-35)=2$ and
+$y=\det(A_2)/\det(A)=(-105)/(-35)=3$, where $A_1$ and $A_2$ are the coefficient
+matrix with the first and second column replaced by $B$. It is convenient for a
+single unknown, but the inverse method gives the whole solution in one
+multiplication.
+\end{remark}
+
+\section{Applications of matrices}
+
+The matrix form $AX=B$ is not just notation. Three uses recur across
+engineering.
+
+\subsection*{Computer graphics}
+
+A linear transformation of the plane is carried by a $2\times2$ matrix acting
+on position vectors. Rotation through angle $\theta$ is
+\[
+R(\theta)=\begin{bmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{bmatrix},
+\]
+scaling by factors $a$ and $b$ is $\operatorname{diag}(a,b)$, and reflection in
+the $x$-axis is $\begin{bmatrix}1&0\\0&-1\end{bmatrix}$. A sequence of
+transformations is the matrix product, applied right to left.
+
+\begin{example}
+Rotate the point $(2,0)$ through $90^\circ$ anticlockwise and check the result
+by the angle of the image vector.
+\end{example}
+
+\Solution
+For $\theta=90^\circ$, $\cos\theta=0$ and $\sin\theta=1$, so
+\[
+R(90^\circ)=\begin{bmatrix}0&-1\\1&0\end{bmatrix},\qquad
+\begin{bmatrix}0&-1\\1&0\end{bmatrix}\begin{bmatrix}2\\0\end{bmatrix}
+=\begin{bmatrix}0\\2\end{bmatrix}.
+\]
+The image is $(0,2)$.
+
+\Verify
+A rotation keeps the length: $\sqrt{2^2+0^2}=2$ and
+$\sqrt{0^2+2^2}=2$. The argument of the image vector is $90^\circ$, exactly the
+$90^\circ$ left turn applied to the original argument $0^\circ$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(2,0)$ rotated through $90^\circ$ is $(0,2)$.
+\end{finalanswer}
+
+\subsection*{Electric circuits}
+
+Mesh analysis turns a circuit into a system $\mathbf{R}\mathbf{I}=\mathbf{V}$ in
+which the diagonal entries are the sums of resistances around each loop and the
+off-diagonal entries are the shared resistances, negative by the chosen
+convention. The inverse method then gives all the loop currents at once.
+
+\begin{example}
+Two loops share a resistor of $2\ \Omega$. Loop 1 has a $12$ V source and a
+total resistance $(R_1+R_3)=4\ \Omega$, loop 2 has $(R_2+R_3)=6\ \Omega$ and no
+source. Solve for the two mesh currents.
+\end{example}
+
+\Solution
+The mesh equations are
+\[
+\begin{bmatrix}4&-2\\-2&6\end{bmatrix}\begin{bmatrix}i_1\\i_2\end{bmatrix}
+=\begin{bmatrix}12\\0\end{bmatrix}.
+\]
+The determinant is $24-4=20$, and
+\[
+\begin{bmatrix}i_1\\i_2\end{bmatrix}
+=\frac{1}{20}\begin{bmatrix}6&2\\2&4\end{bmatrix}\begin{bmatrix}12\\0\end{bmatrix}
+=\frac{1}{20}\begin{bmatrix}72\\24\end{bmatrix}
+=\begin{bmatrix}3.6\\1.2\end{bmatrix}\ \text{A}.
+\]
+
+\Verify
+Substitute into the loop equations: $4(3.6)-2(1.2)=14.4-2.4=12$ V and
+$-2(3.6)+6(1.2)=-7.2+7.2=0$. Both hold, and the second loop equation is simply
+Kirchhoff's voltage law around that loop.
+
+\begin{finalanswer}
+\FinalAnswerLabel $i_1=3.6$ A, $i_2=1.2$ A.
+\end{finalanswer}
+
+\subsection*{Other uses}
+
+In structural analysis the stiffness matrix relates nodal displacements to
+applied forces, $K\mathbf{d}=\mathbf{F}$, and in economics the Leontief matrix
+relates sector outputs to final demand. Cryptography uses matrix products modulo
+an alphabet size (the Hill cipher), and probability uses stochastic matrices
+whose columns sum to one to advance a Markov chain between states. Each is the
+same equation $AX=B$ in a different vocabulary.
+
+\section{Formula sheet}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Relation \\
+\midrule
+Order of a product & $(m\times n)(n\times p)=(m\times p)$ \\
+Product entry & $(AB)_{ij}=\sum_k a_{ik}b_{kj}$ \\
+Transpose of a product & $(AB)^{T}=B^{T}A^{T}$ \\
+$2\times2$ determinant & $\begin{vmatrix}a&b\\c&d\end{vmatrix}=ad-bc$ \\
+Cofactor & $C_{ij}=(-1)^{i+j}M_{ij}$ \\
+Adjoint & $\operatorname{adj}(A)=C^{T}$ \\
+Inverse & $A^{-1}=\operatorname{adj}(A)/\det(A)$ \\
+$2\times2$ inverse & $\frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$ \\
+Linear system & $AX=B\Rightarrow X=A^{-1}B$ \\
+Determinant of a product & $|AB|=|A|\,|B|$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Formula guide}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{4.7cm}@{}}
+\toprule
+Formula & Use when & Common pitfall \\
+\midrule
+$(m\times n)(n\times p)=(m\times p)$ &
+\textbf{checking whether a product exists} and its order before multiplying &
+multiplying entry by entry without checking that the inner numbers match \\
+$C_{ij}=(-1)^{i+j}M_{ij}$ &
+expanding a determinant or building an adjoint for a matrix larger than $2\times2$ &
+forgetting the checkerboard sign, which flips the whole adjoint \\
+$A^{-1}=\operatorname{adj}(A)/\det(A)$ &
+solving $AX=B$ or finding an inverse when $\det(A)\neq0$ &
+dividing by the determinant before checking that it is not zero \\
+$X=A^{-1}B$ &
+a square system with a non-singular coefficient matrix &
+writing $BA^{-1}$ instead of $A^{-1}B$, the order matters \\
+$\begin{vmatrix}a&b\\c&d\end{vmatrix}=ad-bc$ &
+a $2\times2$ determinant or a minor inside a larger expansion &
+computing $ad+bc$ or $ab-cd$ instead of across-minus-down \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{In-Betweens}
+
+\begin{itemize}[leftmargin=1.2em, itemsep=4pt]
+\item A matrix is not a number. $AB\neq BA$ in general, and the two products
+exist together only for square matrices of the same order.
+\item The identity matrix is the matrix analogue of the number 1: $AI=IA=A$,
+and it is the only matrix that plays that role.
+\item A singular matrix has no inverse. Its rows are linearly dependent and its
+determinant is zero, so a system $AX=B$ with singular $A$ cannot be solved by
+$X=A^{-1}B$.
+\item Transposing a product reverses the order, $(AB)^{T}=B^{T}A^{T}$, so the
+transpose of a product of three is $C^{T}B^{T}A^{T}$.
+\item The determinant of a triangular matrix is the product of its diagonal
+entries, and of a diagonal matrix the product of the diagonal entries directly.
+\item $A\operatorname{adj}(A)=\det(A)\,I$ holds for every square matrix, even a
+singular one, where it gives the zero matrix.
+\end{itemize}
+
+\section{Flashcards}
+
+\flashcard{When is $AB$ defined and what is its order?}{When the columns of $A$ equal the rows of $B$; $(m\times n)(n\times p)$ gives $m\times p$.}
+
+\flashcard{What is a singular matrix?}{A square matrix with determinant zero; it has no inverse.}
+
+\flashcard{Write the adjoint of $A$ in terms of its cofactors.}{It is the transpose of the cofactor matrix: $\operatorname{adj}(A)=C^{T}$.}
+
+\flashcard{What is the sign of the cofactor $C_{ij}$?}{$(-1)^{i+j}$ times the minor $M_{ij}$, the checkerboard pattern.}
+
+\flashcard{How is a $2\times2$ matrix inverted?}{$\frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$, valid when $ad-bc\neq0$.}
+
+\flashcard{What does $|AB|=|A|\,|B|$ tell you about invertibility?}{A product is invertible only when all its factors are invertible.}
+
+\flashcard{What is the transpose of a product?}{$(AB)^{T}=B^{T}A^{T}$, the order reverses.}
+
+\chapter{Analytical and Solid Geometry}
+
+Analytical geometry turns a geometric figure into an equation. A point becomes an
+ordered pair, a line becomes a linear equation, a circle becomes a quadratic
+equation, and questions about position, distance and intersection become
+questions about algebra. Solid geometry does the same in three dimensions. This
+chapter builds both from the coordinate plane, then uses the algebra to solve
+the standard problems of distance, lines, circles and volumes.
+
+\section{Coordinates, distance and midpoint}
+
+\begin{definition}
+The coordinates of a point in a plane are an ordered pair $(x,y)$ giving its
+horizontal and vertical distances from the origin. In space a point is an
+ordered triple $(x,y,z)$.
+\end{definition}
+
+The distance $d$ between two points $A(x_1,y_1)$ and $B(x_2,y_2)$ comes from the
+right triangle whose legs are the horizontal and vertical separations. By
+Pythagoras,
+\[
+d=\sqrt{(x_2-x_1)^{2}+(y_2-y_1)^{2}}.
+\]
+The formula holds in any quadrant because each leg is squared; the sign of the
+difference disappears.
+
+\begin{example}
+Find the distance between $A(2,3)$ and $B(5,7)$.
+\end{example}
+
+\Solution
+Here $x_1=2$, $y_1=3$, $x_2=5$, $y_2=7$. Substituting,
+\[
+d=\sqrt{(5-2)^{2}+(7-3)^{2}}=\sqrt{3^{2}+4^{2}}=\sqrt{9+16}=\sqrt{25}=5.
+\]
+The distance is 5 units.
+
+\Verify
+Translate both points so that $A$ sits at the origin: the vector from $A$ to $B$
+is $(3,4)$, which is the same displacement as $(3,4)$ from the origin, and its
+length is $\sqrt{9+16}=5$. Translation does not change lengths, so the two
+routes agree.
+
+\begin{finalanswer}
+\FinalAnswerLabel $d=5$ units.
+\end{finalanswer}
+
+\begin{definition}
+The midpoint $L$ of the segment joining $A(x_1,y_1)$ and $B(x_2,y_2)$ is
+\[
+L=\left(\frac{x_1+x_2}{2},\ \frac{y_1+y_2}{2}\right).
+\]
+\end{definition}
+
+Each coordinate of the midpoint is the average of the endpoint coordinates,
+which places the point exactly half way along each axis separately.
+
+\begin{example}
+Find the midpoint of the segment joining $P(-1,4)$ and $Q(3,-2)$.
+\end{example}
+
+\Solution
+Average the coordinates:
+\[
+L_x=\frac{-1+3}{2}=\frac{2}{2}=1,\qquad
+L_y=\frac{4-2}{2}=\frac{2}{2}=1.
+\]
+The midpoint is $L(1,1)$.
+
+\Verify
+A midpoint is equidistant from both endpoints. The distance from $L(1,1)$ to
+$P(-1,4)$ is $\sqrt{(-2)^2+3^2}=\sqrt{13}$, and the distance from $L(1,1)$ to
+$Q(3,-2)$ is $\sqrt{2^2+(-3)^2}=\sqrt{13}$. The two distances agree. Also the
+slope $PL$ is $(1-4)/(1+1)=-3/2$ and the slope $LQ$ is $(-2-1)/(3-1)=-3/2$,
+so the three points lie on one line.
+
+\begin{finalanswer}
+\FinalAnswerLabel $L=(1,1)$.
+\end{finalanswer}
+
+\section{Slope of a line}
+
+\begin{definition}
+The slope of the line through $A(x_1,y_1)$ and $B(x_2,y_2)$ is
+\[
+m=\frac{y_2-y_1}{x_2-x_1},\qquad x_2\neq x_1.
+\]
+It equals $\tan\alpha$, where $\alpha$ is the inclination of the line measured
+anticlockwise from the positive $x$-axis.
+\end{definition}
+
+\begin{example}
+Find the slope of the line through $(1,2)$ and $(4,8)$ and its angle of
+inclination.
+\end{example}
+
+\Solution
+\[
+m=\frac{8-2}{4-1}=\frac{6}{3}=2.
+\]
+The inclination follows from $\tan\alpha=2$, so
+$\alpha=\tan^{-1}(2)\approx63.43^\circ$.
+
+\Verify
+The slope is the ratio of the vertical climb to the horizontal run. From the
+first point, moving 3 to the right raises the line by $2\times3=6$, landing at
+$y=2+6=8$, the second point's height. The angle check: $\tan63.43^\circ\approx2$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $m=2$, inclination $\alpha\approx63.43^\circ$.
+\end{finalanswer}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.47\textwidth]{figures/line_two_points.png}
+\caption{The line through $P(1,2)$ and $Q(4,8)$. The slope is the rise over the run of the dashed triangle, $6/3=2$.}
+\label{fig:linepoints}
+\end{figure}
+
+\section{Equations of a straight line}
+
+A line is fixed by a point and its slope, or by two points, and each
+description gives a standard form of its equation.
+
+\begin{definition}
+Point-slope form, through $(x_1,y_1)$ with slope $m$:
+\[
+y-y_1=m(x-x_1).
+\]
+Two-point form, through $(x_1,y_1)$ and $(x_2,y_2)$:
+\[
+y-y_1=\frac{y_2-y_1}{x_2-x_1}(x-x_1).
+\]
+Slope-intercept form: $y=mx+c$, with intercept $c$ on the $y$-axis.
+General form: $ax+by+c=0$.
+\end{definition}
+
+Two distinct non-vertical lines are parallel when their slopes are equal,
+$m_1=m_2$, and perpendicular when $m_1m_2=-1$.
+
+\begin{example}
+Find the equation of the line with slope 3 passing through $(1,5)$.
+\end{example}
+
+\Solution
+Point-slope form with $x_1=1$, $y_1=5$, $m=3$:
+\[
+y-5=3(x-1)\ \Rightarrow\ y-5=3x-3\ \Rightarrow\ y=3x+2.
+\]
+
+\Verify
+The given point must satisfy the equation: at $x=1$, $y=3(1)+2=5$. The slope
+read from $y=3x+2$ is 3, as required. A second point, $(0,2)$, also satisfies
+the equation, and joining it to $(1,5)$ gives slope $(5-2)/(1-0)=3$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $y=3x+2$.
+\end{finalanswer}
+
+\begin{example}
+Find the equation of the line passing through $(2,1)$ and $(4,5)$.
+\end{example}
+
+\Solution
+First the slope:
+\[
+m=\frac{5-1}{4-2}=\frac{4}{2}=2.
+\]
+Then point-slope with $(2,1)$:
+\[
+y-1=2(x-2)\ \Rightarrow\ y-1=2x-4\ \Rightarrow\ y=2x-3.
+\]
+
+\Verify
+Check both points in $y=2x-3$: at $x=2$, $y=4-3=1$; at $x=4$, $y=8-3=5$.
+Both hold, so the line passes through the two given points.
+
+\begin{finalanswer}
+\FinalAnswerLabel $y=2x-3$.
+\end{finalanswer}
+
+\begin{definition}
+The perpendicular distance from a point $(x_0,y_0)$ to the line
+$ax+by+c=0$ is
+\[
+d=\frac{|ax_0+by_0+c|}{\sqrt{a^2+b^2}}.
+\]
+\end{definition}
+
+\begin{example}
+Find the distance from the point $(1,2)$ to the line $3x+4y-5=0$.
+\end{example}
+
+\Solution
+With $a=3$, $b=4$, $c=-5$,
+\[
+d=\frac{|3(1)+4(2)-5|}{\sqrt{3^2+4^2}}=\frac{|3+8-5|}{5}=\frac{6}{5}=1.2.
+\]
+
+\Verify
+Drop a perpendicular from $(1,2)$ to the line along the normal $(3,4)$. The
+foot is of the form $(1,2)-t(3,4)$; requiring it to lie on the line gives
+$3(1-3t)+4(2-4t)-5=0$, that is $6-25t=0$, so $t=6/25$. The foot is therefore
+$(7/25,26/25)$, and its distance from $(1,2)$ is
+$\sqrt{(18/25)^2+(24/25)^2}=30/25=1.2$, matching the formula.
+
+\begin{finalanswer}
+\FinalAnswerLabel $d=1.2$ units.
+\end{finalanswer}
+
+\section{The circle}
+
+\begin{definition}
+The circle with centre $(h,k)$ and radius $r$ has equation
+\[
+(x-h)^{2}+(y-k)^{2}=r^{2}.
+\]
+Expanded, every circle is of the form $x^{2}+y^{2}+Dx+Ey+F=0$, and completing
+the square returns the centre and radius.
+\end{definition}
+
+\begin{example}
+Find the equation of the circle with centre $(2,-1)$ and radius 3.
+\end{example}
+
+\Solution
+Substitute $h=2$, $k=-1$, $r=3$:
+\[
+(x-2)^{2}+(y-(-1))^{2}=3^{2}
+\quad\Longrightarrow\quad (x-2)^{2}+(y+1)^{2}=9.
+\]
+
+\Verify
+Take the point on the circle horizontally to the right of the centre:
+$(2+3,-1)=(5,-1)$. Substitution gives $(5-2)^2+(-1+1)^2=9+0=9$, so the radius
+is 3. The point $(2,2)$ above the centre also gives $0+3^2=9$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(x-2)^{2}+(y+1)^{2}=9$.
+\end{finalanswer}
+
+\begin{example}
+Find the centre and radius of the circle
+\[
+x^{2}+y^{2}-4x+2y-4=0.
+\]
+\end{example}
+
+\Solution
+Group and complete the square in each variable:
+\[
+(x^{2}-4x)+(y^{2}+2y)=4.
+\]
+Add 4 inside the first bracket and 1 inside the second, and add the same
+numbers to the right:
+\[
+(x-2)^{2}-4+(y+1)^{2}-1=4\ \Rightarrow\ (x-2)^{2}+(y+1)^{2}=9.
+\]
+The centre is $(2,-1)$ and the radius is $\sqrt{9}=3$.
+
+\Verify
+Expand the standard form again:
+$(x-2)^2+(y+1)^2=9$ gives $x^2-4x+4+y^2+2y+1=9$, that is
+$x^{2}+y^{2}-4x+2y-4=0$, the equation started with.
+
+\begin{finalanswer}
+\FinalAnswerLabel centre $(2,-1)$, radius $3$; equation $(x-2)^{2}+(y+1)^{2}=9$.
+\end{finalanswer}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.44\textwidth]{figures/circle_sketch.png}
+\caption{The circle with centre $C(2,-1)$ and radius $r=3$, the circle whose equation is $(x-2)^2+(y+1)^2=9$.}
+\label{fig:circle}
+\end{figure}
+
+\section{Collinearity of points}
+
+Three or more points are collinear when they lie on one straight line. Equal
+slopes is the quick test; the determinant area test is the one that works for
+any number of points and in three dimensions.
+
+\begin{definition}
+Points $A(x_1,y_1)$, $B(x_2,y_2)$, $C(x_3,y_3)$ are collinear if and only if
+the triangle they form has zero area:
+\[
+\frac12\left|x_1(y_2-y_3)+x_2(y_3-y_1)+x_3(y_1-y_2)\right|=0.
+\]
+\end{definition}
+
+\begin{example}
+Show that $A(1,3)$, $B(2,5)$ and $C(3,7)$ are collinear.
+\end{example}
+
+\Solution
+Compare the slopes of consecutive segments:
+\[
+m_{AB}=\frac{5-3}{2-1}=2,\qquad m_{BC}=\frac{7-5}{3-2}=2.
+\]
+Since $m_{AB}=m_{BC}$ and the segments share the point $B$, the three points
+lie on one line.
+
+\Verify
+The area determinant also vanishes:
+$1(5-7)+2(7-3)+3(3-5)=-2+8-6=0$, so the triangle has zero area. A zero area
+triangle is a degenerate one whose vertices are collinear.
+
+\begin{finalanswer}
+\FinalAnswerLabel $A$, $B$ and $C$ are collinear, with common slope 2.
+\end{finalanswer}
+
+\section{Intersection of two lines}
+
+Two non-parallel lines meet at exactly one point. Setting the two equations
+equal, or substituting one into the other, gives that point.
+
+\begin{example}
+Find the point of intersection of $x+2y=5$ and $3x-y=1$.
+\end{example}
+
+\Solution
+From the first equation make $x$ the subject: $x=5-2y$. Substitute into the
+second:
+\[
+3(5-2y)-y=1\ \Rightarrow\ 15-6y-y=1\ \Rightarrow\ -7y=-14\ \Rightarrow\ y=2.
+\]
+Then $x=5-2(2)=1$. The intersection point is $(1,2)$.
+
+\Verify
+Both original equations hold at $(1,2)$: $1+2(2)=5$ and $3(1)-2=1$. The slopes
+of the lines, $-1/2$ and $3$, differ, so the two lines are not parallel and the
+unique intersection exists.
+
+\begin{finalanswer}
+\FinalAnswerLabel the lines meet at $(1,2)$.
+\end{finalanswer}
+
+\begin{example}
+Determine whether the lines $2x+y=4$ and $4x+2y=9$ intersect.
+\end{example}
+
+\Solution
+The second equation is the first multiplied by 2 except for the constant:
+$2(2x+y)=4x+2y=8$, but the second line demands $4x+2y=9$. Subtracting the two
+equations gives $0=1$, a contradiction. The lines have equal slope and
+different intercepts, so they are parallel and never meet.
+
+\Verify
+Slopes: the first line is $y=-2x+4$, the second $y=-2x+4.5$. Equal slopes and
+different intercepts confirm parallel distinct lines. A shared point would need
+$-2x+4=-2x+4.5$, that is $4=4.5$, impossible.
+
+\begin{finalanswer}
+\FinalAnswerLabel no intersection; the lines are parallel and distinct.
+\end{finalanswer}
+
+\section{Lines and planes in space}
+
+The same vector language extends to three dimensions. A direction vector
+$\mathbf{d}=(d_x,d_y,d_z)$ carries a line; its direction cosines are
+\[
+\cos\alpha=\frac{d_x}{|\mathbf{d}|},\quad
+\cos\beta=\frac{d_y}{|\mathbf{d}|},\quad
+\cos\gamma=\frac{d_z}{|\mathbf{d}|},\qquad
+\cos^{2}\alpha+\cos^{2}\beta+\cos^{2}\gamma=1.
+\]
+The angle between two lines with direction vectors $\mathbf{d}_1$ and
+$\mathbf{d}_2$ follows from
+\[
+\cos\theta=\frac{\mathbf{d}_1\cdot\mathbf{d}_2}{|\mathbf{d}_1|\,|\mathbf{d}_2|}.
+\]
+A plane has equation $ax+by+cz=d$, its normal vector is $\mathbf{n}=(a,b,c)$,
+and the distance from a point $(x_0,y_0,z_0)$ to the plane is
+\[
+D=\frac{|ax_0+by_0+cz_0-d|}{\sqrt{a^{2}+b^{2}+c^{2}}}.
+\]
+
+\begin{example}
+Find the distance from the point $(1,2,3)$ to the plane $2x-y+2z=9$.
+\end{example}
+
+\Solution
+With $a=2$, $b=-1$, $c=2$, $d=9$,
+\[
+D=\frac{|2(1)-1(2)+2(3)-9|}{\sqrt{2^{2}+(-1)^{2}+2^{2}}}
+=\frac{|2-2+6-9|}{3}=\frac{3}{3}=1.
+\]
+
+\Verify
+The foot of the perpendicular from $(1,2,3)$ is
+$(1,2,3)-\dfrac{2(1)-2+6-9}{9}(2,-1,2)
+=(1,2,3)+\dfrac{1}{3}(2,-1,2)=\left(\tfrac53,\tfrac53,\tfrac{11}{3}\right)$.
+This point satisfies the plane: $2\cdot\tfrac53-\tfrac53+2\cdot\tfrac{11}{3}
+=\tfrac{27}{3}=9$. Its distance from $(1,2,3)$ is
+$\sqrt{(2/3)^2+(1/3)^2+(2/3)^2}=1$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $D=1$ unit.
+\end{finalanswer}
+
+\begin{remark}
+A line and a plane meet in one point when the line is not parallel to the
+plane, or the line lies in the plane, or they never meet. The sign of
+$\mathbf{d}\cdot\mathbf{n}$ decides whether the line rises or falls through the
+plane; the sine of the angle between a line and a plane is
+$|\mathbf{d}\cdot\mathbf{n}|/(|\mathbf{d}||\mathbf{n}|)$.
+\end{remark}
+
+\section{Solid geometry: distance, volume and surface area}
+
+\begin{definition}
+The distance between $A(x_1,y_1,z_1)$ and $B(x_2,y_2,z_2)$ in space is
+\[
+d=\sqrt{(x_2-x_1)^{2}+(y_2-y_1)^{2}+(z_2-z_1)^{2}}.
+\]
+\end{definition}
+
+\begin{example}
+Find the distance between $A(1,2,3)$ and $B(4,6,9)$.
+\end{example}
+
+\Solution
+\[
+d=\sqrt{(4-1)^{2}+(6-2)^{2}+(9-3)^{2}}=\sqrt{3^{2}+4^{2}+6^{2}}=\sqrt{9+16+36}=\sqrt{61}.
+\]
+Numerically, $\sqrt{61}\approx7.81$ units.
+
+\Verify
+Translate $A$ to the origin. The displacement is $(3,4,6)$ and its length is
+$\sqrt{9+16+36}=\sqrt{61}$, the same result. The squares also sum to
+$9+16+36=61$, which is not a perfect square, so the exact form is $\sqrt{61}$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $d=\sqrt{61}\approx7.81$ units.
+\end{finalanswer}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.46\textwidth]{figures/cuboid.png}
+\caption{A rectangular prism with length $l$, width $w$ and height $h$. Its volume is $lwh$ and its space diagonal is $\sqrt{l^2+w^2+h^2}$.}
+\label{fig:cuboid}
+\end{figure}
+
+\begin{definition}
+For a rectangular prism of length $l$, width $w$ and height $h$:
+\[
+V=lwh,\qquad S=2(lw+lh+wh),\qquad d=\sqrt{l^{2}+w^{2}+h^{2}}.
+\]
+\end{definition}
+
+\begin{example}
+A cuboid has length $5$ cm, width $3$ cm and height $4$ cm. Find its volume,
+surface area and space diagonal.
+\end{example}
+
+\Solution
+\[
+V=5\times3\times4=60\ \text{cm}^{3},
+\]
+\[
+S=2(5\cdot3+5\cdot4+3\cdot4)=2(15+20+12)=94\ \text{cm}^{2},
+\]
+\[
+d=\sqrt{5^{2}+3^{2}+4^{2}}=\sqrt{25+9+16}=\sqrt{50}=5\sqrt{2}\approx7.07\ \text{cm}.
+\]
+
+\Verify
+The diagonal is found independently from the right triangle inside the box:
+the face diagonal is $\sqrt{5^{2}+3^{2}}=\sqrt{34}$ and the space diagonal is
+$\sqrt{34+4^{2}}=\sqrt{50}$. The surface area is the sum of the three distinct
+face pairs, $2(15+20+12)=94$, matching the formula.
+
+\begin{finalanswer}
+\FinalAnswerLabel $V=60$ cm$^3$, $S=94$ cm$^2$, $d=5\sqrt2\approx7.07$ cm.
+\end{finalanswer}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.42\textwidth]{figures/cone.png}
+\caption{A right circular cone of base radius $r$ and height $h$. Its volume is one third of the cylinder that shares its base and height.}
+\label{fig:cone}
+\end{figure}
+
+\begin{definition}
+For a right circular cone of base radius $r$ and height $h$:
+\[
+V=\frac13\pi r^{2}h,\qquad S=\pi r(r+l),\qquad l=\sqrt{r^{2}+h^{2}},
+\]
+where $l$ is the slant height.
+\end{definition}
+
+\begin{example}
+Find the volume of a cone with radius 3 units and height 7 units, taking
+$\pi=22/7$.
+\end{example}
+
+\Solution
+\[
+V=\frac13\pi r^{2}h=\frac13\cdot\frac{22}{7}\cdot 3^{2}\cdot 7
+=\frac13\cdot\frac{22}{7}\cdot 9\cdot 7=66.
+\]
+The volume is $66$ cubic units.
+
+\Verify
+The cone is one third of the cylinder with the same base and height:
+\[
+\pi r^{2}h=\frac{22}{7}\cdot 9\cdot 7=198,
+\]
+and $198/3=66$. The arithmetic also checks as $(1/3)\cdot 9\cdot 7=21$ and
+$21\cdot(22/7)=66$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $V=66$ cubic units.
+\end{finalanswer}
+
+\begin{remark}
+The same pattern, volume equals base area times height divided by three, holds
+for every pyramid or cone, straight or oblique. For a frustum of a cone with
+radii $R$ and $r$ and height $h$,
+$V=\frac13\pi h(R^{2}+Rr+r^{2})$, which reduces to the cone formula when $r=0$.
+\end{remark}
+
+\subsection*{Standard solids at a glance}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Solid & Volume & Surface area \\
+\midrule
+Cuboid & $lwh$ & $2(lw+lh+wh)$ \\
+Cylinder & $\pi r^{2}h$ & $2\pi r(r+h)$ \\
+Cone & $\frac13\pi r^{2}h$ & $\pi r(r+l)$, $l=\sqrt{r^2+h^2}$ \\
+Sphere & $\frac43\pi r^{3}$ & $4\pi r^{2}$ \\
+Hemisphere & $\frac23\pi r^{3}$ & $3\pi r^{2}$ \\
+Pyramid & $\frac13\times$ base area $\times h$ & sum of the faces \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{example}
+Find the volume and surface area of a sphere of radius 3 m.
+\end{example}
+
+\Solution
+\[
+V=\frac43\pi r^{3}=\frac43\pi(27)=36\pi\approx113.10\ \text{m}^{3},
+\]
+\[
+S=4\pi r^{2}=4\pi(9)=36\pi\approx113.10\ \text{m}^{2}.
+\]
+
+\Verify
+The volume of a sphere is two thirds of the cylinder that circumscribes it
+(radius $r$, height $2r$): $\frac23\pi r^{2}(2r)=\frac43\pi r^{3}$, the same
+answer. Numerically $36\times3.14159=113.097$, rounding to $113.10$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $V=36\pi\approx113.10$ m$^3$, $S=36\pi\approx113.10$ m$^2$.
+\end{finalanswer}
+
+\section{Formula sheet}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Relation \\
+\midrule
+Distance in a plane & $\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$ \\
+Midpoint & $\left(\frac{x_1+x_2}{2},\frac{y_1+y_2}{2}\right)$ \\
+Slope & $m=\frac{y_2-y_1}{x_2-x_1}=\tan\alpha$ \\
+Line, point-slope & $y-y_1=m(x-x_1)$ \\
+Parallel, perpendicular & $m_1=m_2$, \quad $m_1m_2=-1$ \\
+Distance point to line & $|ax_0+by_0+c|/\sqrt{a^2+b^2}$ \\
+Circle & $(x-h)^2+(y-k)^2=r^2$ \\
+Collinearity & $x_1(y_2-y_3)+x_2(y_3-y_1)+x_3(y_1-y_2)=0$ \\
+Distance in space & $\sqrt{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2}$ \\
+Cuboid volume & $lwh$ \\
+Cone volume & $\frac13\pi r^2h$ \\
+Sphere volume & $\frac43\pi r^3$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Formula guide}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{4.7cm}@{}}
+\toprule
+Formula & Use when & Common pitfall \\
+\midrule
+$d=\sqrt{\Delta x^{2}+\Delta y^{2}}$ &
+\textbf{the question asks for the length of a segment} between two named points &
+subtracting in the wrong order inside the square, or mixing the $x$ and $y$ differences \\
+$m=\frac{y_2-y_1}{x_2-x_1}$ &
+a line is described by two points or the inclination is asked &
+using $\Delta x/\Delta y$ or forgetting that a vertical line has no slope \\
+$y-y_1=m(x-x_1)$ &
+a point and a slope, or two points after finding the slope, are given &
+distributing the slope without changing the sign of $y_1$ \\
+$(x-h)^2+(y-k)^2=r^2$ &
+the centre and radius, or an expanded circle to be reduced, appear &
+writing $x+h$ or $y+k$ when the centre has negative coordinates \\
+$x_1(y_2-y_3)+x_2(y_3-y_1)+x_3(y_1-y_2)=0$ &
+three or more points must be tested for collinearity &
+forgetting the modulus or the factor $\frac12$, which loses the zero area test \\
+$D=\frac{|ax_0+by_0+cz_0-d|}{\sqrt{a^2+b^2+c^2}}$ &
+the distance from a point to a plane is asked &
+dropping the modulus, which returns a signed distance \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{In-Betweens}
+
+\begin{itemize}[leftmargin=1.2em, itemsep=4pt]
+\item A vertical line has no finite slope, written $x=c$. Its inclination is
+$90^\circ$ and $\tan90^\circ$ is undefined.
+\item A midpoint is a special case of the section formula: the point dividing a
+segment in the ratio $k:1$ is $(x_1+kx_2)/(k+1)$ for each coordinate.
+\item The general equation $ax+by+c=0$ has normal vector $(a,b)$ and slope
+$-a/b$. The value $-c/b$ is the vertical intercept.
+\item Completing the square is the only reliable way to read the centre and
+radius from an expanded circle: $h=-D/2$ and $k=-E/2$ for
+$x^2+y^2+Dx+Ey+F=0$.
+\item Volume is scalar in three dimensions, but the surface area of a cone and
+sphere involves $\pi$, and no cylinder is needed to derive them.
+\item The diagonal of a cuboid generalises Pythagoras: it is the length of the
+vector $(l,w,h)$.
+\end{itemize}
+
+\section{Flashcards}
+
+\flashcard{What is the distance between two points in a plane?}{$\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$.}
+
+\flashcard{What is the condition for two lines to be perpendicular?}{Their slopes multiply to $-1$, $m_1m_2=-1$.}
+
+\flashcard{What is the standard equation of a circle?}{$(x-h)^2+(y-k)^2=r^2$, with centre $(h,k)$ and radius $r$.}
+
+\flashcard{How do three points show they are collinear?}{Equal slopes for consecutive segments, or zero area from the determinant test.}
+
+\flashcard{What is the volume of a right circular cone?}{$V=\frac13\pi r^2h$, one third of the matching cylinder.}
+
+\flashcard{What is the space diagonal of a cuboid?}{$\sqrt{l^2+w^2+h^2}$.}
+
+\flashcard{What is the distance from a point to the plane $ax+by+cz=d$?}{$\frac{|ax_0+by_0+cz_0-d|}{\sqrt{a^2+b^2+c^2}}$.}
+\chapter{Eigenvalues and Eigenvectors}
+
+Coupled oscillations, vibrations of frames and the stability of a feedback loop
+all lead to the same equation, $A\mathbf{x}=\lambda\mathbf{x}$. The vector is
+special because the matrix does not turn it, only stretches it, and the scalar
+is the stretch factor. This chapter derives the characteristic equation, works
+the $2\times2$ and $3\times3$ examples in full, and then turns the same method to
+symmetric tensors, diagonalisation and the applications where the eigenvalues
+carry a physical meaning.
+
+\section{The eigenvalue problem}
+
+\begin{definition}
+Let $A$ be an $n\times n$ matrix. A non-zero vector $\mathbf{x}$ is an
+eigenvector of $A$ with eigenvalue $\lambda$ when
+\[
+A\mathbf{x}=\lambda\mathbf{x}.
+\]
+The scalar $\lambda$ is also called a characteristic value or latent root, and
+$\mathbf{x}$ a characteristic vector.
+\end{definition}
+
+The equation is satisfied trivially by $\mathbf{x}=\mathbf{0}$ for every
+$\lambda$, so attention is restricted to non-zero vectors. Geometrically, an
+eigenvector points along a direction the matrix leaves unchanged: $A$ moves
+it only along its own line, scaling it by $\lambda$. A negative $\lambda$
+reverses direction, and $|\lambda|>1$ stretches while $|\lambda|<1$ shrinks.
+
+\begin{example}
+Show that $\mathbf{x}=(1,1)$ is an eigenvector of
+\[
+A=\begin{bmatrix}5&3\\3&5\end{bmatrix}
+\]
+and find its eigenvalue.
+\end{example}
+
+\Solution
+Multiply out:
+\[
+A\mathbf{x}=\begin{bmatrix}5&3\\3&5\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}
+=\begin{bmatrix}5+3\\3+5\end{bmatrix}=\begin{bmatrix}8\\8\end{bmatrix}
+=8\begin{bmatrix}1\\1\end{bmatrix}.
+\]
+Thus $A\mathbf{x}=8\mathbf{x}$ and $\lambda=8$.
+
+\Verify
+The condition is $A\mathbf{x}=\lambda\mathbf{x}$ with $\mathbf{x}\neq\mathbf{0}$.
+The vector $(1,1)$ is non-zero, and the ratio of the components of
+$A\mathbf{x}=(8,8)$ to those of $\mathbf{x}$ is $8/1=8$ in both positions,
+so the eigenvalue is the same for both components, as it must be.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(1,1)$ is an eigenvector of $A$ with eigenvalue $8$.
+\end{finalanswer}
+
+\section{Derivation of the characteristic equation}
+
+Start from $A\mathbf{x}=\lambda\mathbf{x}$ and bring the right side over:
+\[
+A\mathbf{x}-\lambda\mathbf{x}=\mathbf{0}.
+\]
+Since $\mathbf{x}=I\mathbf{x}$, the scalar multiple becomes a matrix multiple,
+$\lambda I\mathbf{x}$, so
+\[
+(A-\lambda I)\mathbf{x}=\mathbf{0}.
+\]
+A homogeneous system has a non-zero solution exactly when the coefficient
+matrix is singular, so the eigenvalues are the solutions of
+\begin{definition}
+Characteristic equation of $A$:
+\[
+\det(A-\lambda I)=0.
+\]
+The determinant $\det(A-\lambda I)$ is the characteristic polynomial, a
+polynomial in $\lambda$ of degree $n$.
+\end{definition}
+
+For a general $2\times2$ matrix,
+\[
+\begin{vmatrix}a-\lambda&b\\c&d-\lambda\end{vmatrix}
+=(a-\lambda)(d-\lambda)-bc
+=\lambda^{2}-(a+d)\lambda+(ad-bc)=0.
+\]
+Two useful checks fall out immediately: the sum of the eigenvalues equals the
+trace $a+d$, and their product equals the determinant $ad-bc$. Both hold for
+every square matrix.
+
+\begin{example}
+Form the characteristic equation of
+\[
+A=\begin{bmatrix}4&1\\1&4\end{bmatrix}
+\]
+and solve it for the eigenvalues.
+\end{example}
+
+\Solution
+\[
+\det(A-\lambda I)=\begin{vmatrix}4-\lambda&1\\1&4-\lambda\end{vmatrix}
+=(4-\lambda)^{2}-1.
+\]
+Expanding, $16-8\lambda+\lambda^{2}-1=\lambda^{2}-8\lambda+15$, so
+\[
+(\lambda-5)(\lambda-3)=0,\qquad \lambda_1=5,\quad \lambda_2=3.
+\]
+
+\Verify
+Trace and determinant: $\operatorname{tr}(A)=4+4=8$, and
+$\lambda_1+\lambda_2=5+3=8$. Also $\det(A)=16-1=15$ and
+$\lambda_1\lambda_2=5\cdot3=15$. Both invariants match, so the roots are
+right.
+
+\begin{finalanswer}
+\FinalAnswerLabel characteristic equation $\lambda^{2}-8\lambda+15=0$; eigenvalues $\lambda_1=5$, $\lambda_2=3$.
+\end{finalanswer}
+
+\section{The 2x2 eigenproblem worked in full}
+
+\begin{example}
+Find the eigenvalues and eigenvectors of
+\[
+A=\begin{bmatrix}5&3\\3&5\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+The characteristic equation is
+\[
+\begin{vmatrix}5-\lambda&3\\3&5-\lambda\end{vmatrix}
+=(5-\lambda)^{2}-9=0,
+\]
+so $\lambda^{2}-10\lambda+16=(\lambda-2)(\lambda-8)=0$, giving
+$\lambda_1=2$ and $\lambda_2=8$ (these sum to the trace 10 and multiply to the
+determinant $25-9=16$).
+
+For $\lambda_1=2$ the vector equation $(A-2I)\mathbf{x}=\mathbf{0}$ is
+\[
+\begin{bmatrix}3&3\\3&3\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}
+=\begin{bmatrix}0\\0\end{bmatrix}
+\quad\Longrightarrow\quad 3x_1+3x_2=0,\quad x_2=-x_1.
+\]
+Choosing $x_1=1$ gives $\mathbf{x}_1=(1,-1)$.
+
+For $\lambda_2=8$, $(A-8I)\mathbf{x}=\mathbf{0}$ gives
+\[
+\begin{bmatrix}-3&3\\3&-3\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}
+=\begin{bmatrix}0\\0\end{bmatrix}
+\quad\Longrightarrow\quad -3x_1+3x_2=0,\quad x_2=x_1,
+\]
+so $\mathbf{x}_2=(1,1)$.
+
+\Verify
+Substitute each pair back into $A\mathbf{x}=\lambda\mathbf{x}$:
+\[
+A\begin{bmatrix}1\\-1\end{bmatrix}
+=\begin{bmatrix}5-3\\3-5\end{bmatrix}
+=\begin{bmatrix}2\\-2\end{bmatrix}=2\begin{bmatrix}1\\-1\end{bmatrix},
+\qquad
+A\begin{bmatrix}1\\1\end{bmatrix}=\begin{bmatrix}8\\8\end{bmatrix}
+=8\begin{bmatrix}1\\1\end{bmatrix}.
+\]
+Both pairs satisfy the defining equation. The two eigenvectors are also
+orthogonal, $(1)(1)+(1)(-1)=0$, as expected for a symmetric matrix.
+
+\begin{finalanswer}
+\FinalAnswerLabel $\lambda_1=2$ with $\mathbf{x}_1=(1,-1)$;\quad
+$\lambda_2=8$ with $\mathbf{x}_2=(1,1)$.
+\end{finalanswer}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.46\textwidth]{figures/eigen_action.png}
+\caption{The matrix $A=\begin{bmatrix}5&3\\3&5\end{bmatrix}$ leaves the directions $(1,1)$ and $(1,-1)$ unchanged. It stretches $(1,1)$ by the factor 8 and $(1,-1)$ by the factor 2.}
+\label{fig:eigenaction}
+\end{figure}
+
+\begin{remark}
+Any non-zero scalar multiple of an eigenvector is again an eigenvector for the
+same eigenvalue, because $A(c\mathbf{x})=cA\mathbf{x}=c\lambda\mathbf{x}
+=\lambda(c\mathbf{x})$. The choice $x_1=1$ is only a normalisation; a unit
+eigenvector is obtained by dividing by its length, for example
+$(1,1)/\sqrt2$.
+\end{remark}
+
+\section{The 3x3 eigenproblem worked in full}
+
+\begin{example}
+Find the eigenvalues and eigenvectors of
+\[
+A=\begin{bmatrix}1&2&1\\6&-1&0\\-1&-2&-1\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+The characteristic determinant is
+\[
+\det(A-\lambda I)=
+\begin{vmatrix}1-\lambda&2&1\\6&-1-\lambda&0\\-1&-2&-1-\lambda\end{vmatrix}.
+\]
+Expanding along the first row and simplifying gives
+\[
+-\lambda^{3}-\lambda^{2}+12\lambda=0
+\quad\Longrightarrow\quad -\lambda(\lambda+4)(\lambda-3)=0,
+\]
+so the eigenvalues are $\lambda=0$, $\lambda=-4$ and $\lambda=3$.
+
+For $\lambda=0$ the system $(A-0I)\mathbf{x}=\mathbf{0}$ is
+\[
+x_1+2x_2+x_3=0,\qquad 6x_1-x_2=0,\qquad -x_1-2x_2-x_3=0.
+\]
+The second equation gives $x_2=6x_1$. Choosing $x_1=1$ gives $x_2=6$, and the
+first equation gives $x_3=-1-12=-13$. Thus $\mathbf{x}=(1,6,-13)$.
+
+For $\lambda=-4$ the system $(A+4I)\mathbf{x}=\mathbf{0}$ is
+\[
+5x_1+2x_2+x_3=0,\qquad 6x_1+3x_2=0,\qquad -x_1-2x_2+3x_3=0.
+\]
+The second gives $x_2=-2x_1$. Choosing $x_1=1$ gives $x_2=-2$, and the first
+gives $5-4+x_3=0$, so $x_3=-1$. Thus $\mathbf{x}=(1,-2,-1)$.
+
+For $\lambda=3$ the system $(A-3I)\mathbf{x}=\mathbf{0}$ is
+\[
+-2x_1+2x_2+x_3=0,\qquad 6x_1-4x_2=0,\qquad -x_1-2x_2-4x_3=0.
+\]
+The second gives $x_2=\tfrac32x_1$. Choosing $x_1=1$ gives $x_2=\tfrac32$, and
+the first gives $-2+3+x_3=0$, so $x_3=-1$. Multiplying through by 2 gives the
+integer form $(2,3,-2)$.
+
+\Verify
+Multiply each candidate by $A$:
+\[
+A\begin{bmatrix}1\\6\\-13\end{bmatrix}
+=\begin{bmatrix}1+12-13\\6-6+0\\-1-12+13\end{bmatrix}
+=\begin{bmatrix}0\\0\\0\end{bmatrix}=0\begin{bmatrix}1\\6\\-13\end{bmatrix},
+\]
+\[
+A\begin{bmatrix}1\\-2\\-1\end{bmatrix}
+=\begin{bmatrix}1-4-1\\6+2+0\\-1+4+1\end{bmatrix}
+=\begin{bmatrix}-4\\8\\4\end{bmatrix}
+=-4\begin{bmatrix}1\\-2\\-1\end{bmatrix},
+\]
+\[
+A\begin{bmatrix}2\\3\\-2\end{bmatrix}
+=\begin{bmatrix}2+6-2\\12-3+0\\-2-6+2\end{bmatrix}
+=\begin{bmatrix}6\\9\\-6\end{bmatrix}=3\begin{bmatrix}2\\3\\-2\end{bmatrix}.
+\]
+All three pairs satisfy $A\mathbf{x}=\lambda\mathbf{x}$. The eigenvalue sum
+$0-4+3=-1$ also equals the trace $1-1-1=-1$, and the product is zero, matching
+$\det(A)=0$.
+
+\begin{finalanswer}
+\FinalAnswerLabel
+$\lambda=0$ with $(1,6,-13)$;\quad
+$\lambda=-4$ with $(1,-2,-1)$;\quad
+$\lambda=3$ with $(2,3,-2)$ (or $(1,\tfrac32,-1)$).
+\end{finalanswer}
+
+\section{Invariants and the characteristic polynomial}
+
+The coefficients of the characteristic polynomial do not depend on the basis, so
+they are computed directly from the matrix. For a $3\times3$ matrix $A$,
+\[
+\det(A-\lambda I)=-\left(\lambda^{3}-I_1\lambda^{2}+I_2\lambda-I_3\right),
+\]
+with the three invariants
+\[
+I_1=\operatorname{tr}(A)=\lambda_1+\lambda_2+\lambda_3,
+\]
+\[
+I_2=\tfrac12\left[(\operatorname{tr}A)^{2}-\operatorname{tr}(A^{2})\right]
+=\lambda_1\lambda_2+\lambda_1\lambda_3+\lambda_2\lambda_3,
+\qquad I_3=\det(A)=\lambda_1\lambda_2\lambda_3.
+\]
+
+\begin{example}
+Use the invariants to write the characteristic polynomial of
+\[
+A=\begin{bmatrix}1&2&1\\6&-1&0\\-1&-2&-1\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+The trace is $I_1=1-1-1=-1$. The diagonal entries of $A^{2}$ are the rows of
+$A$ dotted with the matching columns of $A$:
+\[
+\begin{aligned}
+&(1)(1)+(2)(6)+(1)(-1)=12,\\
+&(6)(2)+(-1)(-1)+(0)(-2)=13,\\
+&(-1)(1)+(-2)(0)+(-1)(-1)=0,
+\end{aligned}
+\]
+so $\operatorname{tr}(A^{2})=12+13+0=25$ and
+\[
+I_2=\tfrac12\left((-1)^{2}-25\right)=\tfrac12(-24)=-12.
+\]
+The determinant is $I_3=0$ because row 3 is the negative of row 1. Hence
+\[
+\lambda^{3}-I_1\lambda^{2}+I_2\lambda-I_3
+=\lambda^{3}+\lambda^{2}-12\lambda.
+\]
+
+\Verify
+The same polynomial follows from the eigenvalues $0,-4,3$ already found:
+$\lambda(\lambda+4)(\lambda-3)=\lambda^{3}+\lambda^{2}-12\lambda$, and the
+squared eigenvalues give $\lambda_1^2+\lambda_2^2+\lambda_3^2=0+16+9=25$,
+which reproduces $\operatorname{tr}(A^{2})$. The invariants and the direct
+expansion agree.
+
+\begin{finalanswer}
+\FinalAnswerLabel characteristic polynomial $\lambda^{3}+\lambda^{2}-12\lambda=0$; invariants $I_1=-1$, $I_2=-12$, $I_3=0$.
+\end{finalanswer}
+
+\begin{remark}
+The identity $I_2=\tfrac12[(\operatorname{tr}A)^2-\operatorname{tr}(A^2)]$ is
+the fastest check on a $3\times3$ characteristic polynomial. If the coefficients
+of the polynomial disagree with the invariants, an expansion slip has occurred
+somewhere; the eigenvalue sum and product will expose it.
+\end{remark}
+
+\section{Symmetric matrices and diagonalisation}
+
+A real matrix is symmetric when $A^{T}=A$. Stress and strain tensors, inertia
+tensors and most vibration matrices are symmetric, and symmetric matrices have
+three properties that general matrices lack:
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
+\item every eigenvalue is real;
+\item eigenvectors belonging to distinct eigenvalues are orthogonal;
+\item an orthogonal matrix $Q$ of unit eigenvectors diagonalises it,
+$Q^{T}AQ=D$, where $D$ is the diagonal matrix of eigenvalues.
+\end{enumerate}
+
+\begin{example}
+Diagonalise the symmetric matrix
+\[
+A=\begin{bmatrix}4&1\\1&4\end{bmatrix}
+\]
+with an orthogonal matrix $Q$.
+\end{example}
+
+\Solution
+From the characteristic equation the eigenvalues are $\lambda_1=5$ and
+$\lambda_2=3$. For $\lambda=5$, $(A-5I)\mathbf{x}=\mathbf{0}$ gives
+$-x_1+x_2=0$, so $\mathbf{v}_1=(1,1)$. For $\lambda=3$,
+$(A-3I)$ gives $x_1+x_2=0$, so $\mathbf{v}_2=(1,-1)$.
+
+Normalising, $\mathbf{q}_1=\tfrac1{\sqrt2}(1,1)$ and
+$\mathbf{q}_2=\tfrac1{\sqrt2}(1,-1)$. With these as the columns of $Q$,
+\[
+Q=\frac1{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix},\qquad
+Q^{T}AQ=\begin{bmatrix}5&0\\0&3\end{bmatrix}.
+\]
+
+\Verify
+The eigenvectors are orthogonal: $(1)(1)+(1)(-1)=0$. Multiplying
+$Q^{T}AQ$ explicitly, row 1 of $Q^{T}$ times $A$ gives
+$\tfrac1{\sqrt2}(1,1)\begin{bmatrix}5\\5\end{bmatrix}$ scaled to
+$\tfrac1{\sqrt2}(5,5)\cdot\tfrac1{\sqrt2}(1,1)=5$, and the off-diagonal
+entries cancel, so the product is $\operatorname{diag}(5,3)$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $Q=\frac1{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$ and $Q^{T}AQ=\begin{bmatrix}5&0\\0&3\end{bmatrix}$.
+\end{finalanswer}
+
+\begin{example}
+The plane stress tensor at a point is
+\[
+\sigma=\begin{bmatrix}8&2\\2&5\end{bmatrix}\ \text{MPa}.
+\]
+Find its principal stresses and principal directions.
+\end{example}
+
+\Solution
+The characteristic equation is
+\[
+(8-\lambda)(5-\lambda)-4=\lambda^{2}-13\lambda+36=(\lambda-9)(\lambda-4)=0,
+\]
+so the principal stresses are $\lambda_1=9$ MPa and $\lambda_2=4$ MPa. For
+$\lambda=9$, $(8-9)x_1+2x_2=0$ gives $x_1=2x_2$, so a principal direction is
+$(2,1)$. For $\lambda=4$, $(8-4)x_1+2x_2=0$ gives $2x_1=-x_2$, so a direction
+is $(1,-2)$.
+
+\Verify
+$\sigma(2,1)=(18,9)=9(2,1)$ and $\sigma(1,-2)=(4,-8)=4(1,-2)$. The two
+directions are orthogonal, $(2)(1)+(1)(-2)=0$, and the eigenvalue sum
+$9+4=13$ equals the trace $8+5$.
+
+\begin{finalanswer}
+\FinalAnswerLabel principal stresses $9$ MPa and $4$ MPa along directions
+$(2,1)$ and $(1,-2)$.
+\end{finalanswer}
+
+\section{Repeated and complex eigenvalues}
+
+The characteristic equation has degree $n$, so it has $n$ roots once complex
+numbers are allowed. Two cases deserve a remark.
+
+\paragraph{A repeated root.} If $\lambda$ has multiplicity 2, the eigenspace may
+still be one-dimensional. The matrix
+\[
+A=\begin{bmatrix}2&3&-2\\1&4&-2\\2&10&-5\end{bmatrix}
+\]
+has characteristic polynomial $\lambda^{3}-\lambda^{2}-\lambda+1
+=(\lambda-1)^{2}(\lambda+1)$. For the double root $\lambda=1$, the system
+$(A-I)\mathbf{x}=0$ has one free variable and gives the single independent
+eigenvector $(1,1,2)$. The simple root $\lambda=-1$ gives $(1,1,3)$. Such a
+matrix is called defective: it has fewer eigenvectors than its size.
+
+\paragraph{A complex pair.} The rotation matrix through $90^\circ$,
+\[
+R=\begin{bmatrix}0&-1\\1&0\end{bmatrix},
+\]
+has $\det(R-\lambda I)=\lambda^{2}+1=0$, so $\lambda=\pm i$. The matrix turns
+every real vector into a perpendicular one, so no real direction survives: the
+complex eigenvectors record that rotation.
+
+\begin{example}
+Find the eigenvalues and eigenvectors of
+\[
+A=\begin{bmatrix}4&-1\\2&1\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+The characteristic equation is
+\[
+(4-\lambda)(1-\lambda)+2=\lambda^{2}-5\lambda+6=(\lambda-2)(\lambda-3)=0,
+\]
+so $\lambda_1=2$, $\lambda_2=3$.
+
+For $\lambda=2$: $\begin{bmatrix}2&-1\\2&-1\end{bmatrix}\mathbf{x}=0$ gives
+$2x_1-x_2=0$, so $\mathbf{x}=(1,2)$. For $\lambda=3$:
+$\begin{bmatrix}1&-1\\2&-2\end{bmatrix}\mathbf{x}=0$ gives $x_1=x_2$, so
+$\mathbf{x}=(1,1)$.
+
+\Verify
+$A(1,2)=(4-2,2+2)=(2,4)=2(1,2)$ and $A(1,1)=(3,3)=3(1,1)$. The trace
+$4+1=5=2+3$ and determinant $4+2=6=2\cdot3$ both agree.
+
+\begin{finalanswer}
+\FinalAnswerLabel $\lambda=2$ with $(1,2)$;\quad $\lambda=3$ with $(1,1)$.
+\end{finalanswer}
+
+\section{Eigenvalues of the assignment matrices}
+
+Two of the three matrices at the end of the lecture notes are solved below; the first was solved in the preceding section.
+
+\begin{example}
+Find the eigenvalues and eigenvectors of
+\[
+A=\begin{bmatrix}2&0&1\\-1&4&-1\\-1&2&0\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+Expand $\det(A-\lambda I)$ along the first row:
+\[
+\det(A-\lambda I)
+=(2-\lambda)\begin{vmatrix}4-\lambda&-1\\2&-\lambda\end{vmatrix}
++1\begin{vmatrix}-1&4-\lambda\\-1&2\end{vmatrix}.
+\]
+The two minors are $(4-\lambda)(-\lambda)+2=\lambda^{2}-4\lambda+2$ and
+$(-2)+(4-\lambda)=2-\lambda$. Hence
+\[
+\det(A-\lambda I)=(2-\lambda)(\lambda^{2}-4\lambda+2)+(2-\lambda)
+=(2-\lambda)(\lambda^{2}-4\lambda+3),
+\]
+which is $-(\lambda-1)(\lambda-2)(\lambda-3)$. The characteristic equation
+$\lambda^{3}-6\lambda^{2}+11\lambda-6=0$ therefore has roots
+$\lambda=1,2,3$.
+
+For $\lambda=3$: $(A-3I)\mathbf{x}=0$ gives $-x_1+x_3=0$ and
+$-x_1+x_2-x_3=0$, so $x_3=x_1$ and $x_2=2x_1$; eigenvector $(1,2,1)$.
+
+For $\lambda=2$: $x_3=0$ from the first row, and $-x_1+2x_2=0$, so
+$(2,1,0)$.
+
+For $\lambda=1$: $x_1+x_3=0$ and $-x_1+3x_2-x_3=0$, so $x_2=0$ and
+$x_3=-x_1$; eigenvector $(-1,0,1)$.
+
+\Verify
+$A(1,2,1)=(2+0+1,\ -1+8-1,\ -1+4+0)=(3,6,3)=3(1,2,1)$;
+$A(2,1,0)=(4,\ -2+4,\ -2+2)=(4,2,0)=2(2,1,0)$;
+$A(-1,0,1)=(-2+1,\ 1-1,\ 1+0)=(-1,0,1)=1(-1,0,1)$.
+All three hold. Trace $2+4+0=6=1+2+3$ and determinant $6=1\cdot2\cdot3$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $\lambda=3$ with $(1,2,1)$;\quad $\lambda=2$ with $(2,1,0)$;\quad $\lambda=1$ with $(-1,0,1)$.
+\end{finalanswer}
+
+\begin{example}
+Find the eigenvalues and eigenvectors of the second assignment matrix
+\[
+A=\begin{bmatrix}2&3&-2\\1&4&-2\\2&10&-5\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+Expanding $\det(A-\lambda I)$ gives
+$\lambda^{3}-\lambda^{2}-\lambda+1=(\lambda-1)^{2}(\lambda+1)$, so
+$\lambda=1$ (twice) and $\lambda=-1$.
+
+For $\lambda=1$: the rows of $A-I$ give
+$x_1+3x_2-2x_3=0$ and $2x_1+10x_2-6x_3=0$, so $x_3=2x_2$ and $x_1=x_2$;
+one eigenvector is $(1,1,2)$.
+
+For $\lambda=-1$: the rows of $A+I$ give $x_1+5x_2-2x_3=0$ and
+$3x_1+3x_2-2x_3=0$, so $x_1=x_2$ and $x_3=3x_1$; one eigenvector is
+$(1,1,3)$.
+
+\Verify
+$A(1,1,2)=(2+3-4,\ 1+4-4,\ 2+10-10)=(1,1,2)$ and
+$A(1,1,3)=(2+3-6,\ 1+4-6,\ 2+10-15)=(-1,-1,-3)=-(1,1,3)$.
+Both verify. The trace $2+4-5=1$ equals $1+1-1$, and the determinant $-1$
+equals $1\cdot1\cdot(-1)$.
+
+\Verify
+The trace $2+4-5=1$ equals $1+1-1$, and the determinant $-1$ equals
+$1\cdot1\cdot(-1)$, both matching.
+
+\begin{finalanswer}
+\FinalAnswerLabel $\lambda=1$ with $(1,1,2)$;\quad $\lambda=-1$ with $(1,1,3)$.
+\end{finalanswer}
+
+\section{Engineering applications}
+
+\paragraph{Stress and strain.} The stress tensor at a point is a symmetric
+$3\times3$ matrix. Its eigenvalues are the principal stresses and its
+eigenvectors the principal directions. On the plane whose normal is a principal
+direction the shear stress vanishes, so the material is loaded purely in
+tension or compression there.
+
+\paragraph{Vibration.} For an undamped multi-degree-of-freedom system the
+equations of motion are $M\ddot{\mathbf{x}}+K\mathbf{x}=\mathbf{0}$. Substituting
+$\mathbf{x}=\boldsymbol{\phi}\sin(\omega t)$ gives the generalised eigenvalue
+problem
+\[
+(K-\omega^{2}M)\boldsymbol{\phi}=\mathbf{0}.
+\]
+The eigenvalues are $\omega^{2}$, the natural frequencies squared, and the
+eigenvectors are the mode shapes.
+
+\paragraph{Control and stability.} A linear state-space system
+$\dot{\mathbf{x}}=A\mathbf{x}$ has solutions built from $e^{\lambda t}$ for
+each eigenvalue of $A$. Negative real parts decay to zero and the system is
+stable; a positive real part grows without bound; purely imaginary parts
+oscillate at $\omega$.
+
+\begin{example}
+Classify the stability of the system $\dot{\mathbf{x}}=A\mathbf{x}$ for
+\[
+A=\begin{bmatrix}-2&1\\0&-3\end{bmatrix}
+\]
+from its eigenvalues.
+\end{example}
+
+\Solution
+The matrix is triangular, so its eigenvalues are its diagonal entries,
+$\lambda_1=-2$ and $\lambda_2=-3$. Both have negative real parts, so every
+solution decays and the origin is asymptotically stable.
+
+\Verify
+Expand the characteristic determinant:
+$\det(A-\lambda I)=(-2-\lambda)(-3-\lambda)$, which vanishes at
+$\lambda=-2$ and $\lambda=-3$. Both are negative, confirming the conclusion
+without relying on the triangular shortcut.
+
+\begin{finalanswer}
+\FinalAnswerLabel $\lambda=-2,-3$, both negative, so the system is stable.
+\end{finalanswer}
+
+\section{Formula sheet}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Relation \\
+\midrule
+Eigenvalue equation & $A\mathbf{x}=\lambda\mathbf{x}$, $\mathbf{x}\neq\mathbf{0}$ \\
+Characteristic equation & $\det(A-\lambda I)=0$ \\
+$2\times2$ characteristic polynomial & $\lambda^{2}-(a+d)\lambda+(ad-bc)=0$ \\
+Sum of eigenvalues & $\lambda_1+\lambda_2+\cdots+\lambda_n=\operatorname{tr}(A)$ \\
+Product of eigenvalues & $\lambda_1\lambda_2\cdots\lambda_n=\det(A)$ \\
+Second invariant & $I_2=\tfrac12[(\operatorname{tr}A)^2-\operatorname{tr}(A^2)]$ \\
+Characteristic polynomial, $3\times3$ & $\lambda^{3}-I_1\lambda^{2}+I_2\lambda-I_3=0$ \\
+Diagonalisation & $A=QDQ^{-1}$, $Q$ columns are eigenvectors \\
+Symmetric matrix & real eigenvalues, orthogonal eigenvectors \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Formula guide}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{4.7cm}@{}}
+\toprule
+Formula & Use when & Common pitfall \\
+\midrule
+$\det(A-\lambda I)=0$ &
+\textbf{find the eigenvalues} of any square matrix &
+forgetting the identity matrix and writing $A-\lambda$ instead of $A-\lambda I$ \\
+$\lambda^{2}-(a+d)\lambda+(ad-bc)=0$ &
+a $2\times2$ matrix, especially when a quick check is wanted &
+using the product $ad-bc$ with the wrong sign on the middle term \\
+$\lambda_1+\cdots+\lambda_n=\operatorname{tr}A$ &
+checking eigenvalues after solving the characteristic equation &
+using it as a solver instead of a check; it gives only the sum \\
+$(A-\lambda I)\mathbf{x}=\mathbf{0}$ &
+once $\lambda$ is known, to get the eigenvector &
+setting all the equations equal and picking the zero vector \\
+$Q^{T}AQ=D$ &
+diagonalising a real symmetric matrix &
+using a non-orthonormal $Q$, or inverting $Q$ when $Q^{T}$ is simpler \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{In-Betweens}
+
+\begin{itemize}[leftmargin=1.2em, itemsep=4pt]
+\item Setting $x_1=1$ is a convenience, not a rule. If the equation forces
+$x_1=0$, choose another free variable instead.
+\item A zero eigenvalue means the matrix is singular: $\det(A)=0$ and the
+matrix has a non-trivial null space.
+\item The eigenvectors of a symmetric matrix are orthogonal only for
+\emph{distinct} eigenvalues. A repeated eigenvalue needs Gram-Schmidt to make
+an orthogonal basis.
+\item An eigenvalue may be negative, meaning the eigenvector reverses direction.
+A complex eigenvalue records a rotation.
+\item The determinant is the product of the eigenvalues, so a singular matrix
+has at least one zero eigenvalue.
+\item Trace and determinant give quick checks: sum equals trace, product equals
+determinant, for every size.
+\item In vibration analysis the eigenvalues are $\omega^{2}$, so a negative
+eigenvalue would signal an unstable (not oscillatory) mode.
+\end{itemize}
+
+\section{Flashcards}
+
+\flashcard{What is the defining equation of an eigenvector?}{$A\mathbf{x}=\lambda\mathbf{x}$ with $\mathbf{x}\neq\mathbf{0}$.}
+
+\flashcard{What is the characteristic equation?}{$\det(A-\lambda I)=0$, a polynomial whose roots are the eigenvalues.}
+
+\flashcard{What does the sum of the eigenvalues equal?}{The trace of the matrix.}
+
+\flashcard{What does the product of the eigenvalues equal?}{The determinant of the matrix.}
+
+\flashcard{What are the eigenvectors of a real symmetric matrix like?}{Real eigenvalues, eigenvectors of distinct eigenvalues orthogonal, diagonalisable by an orthogonal $Q$.}
+
+\flashcard{What does a repeated eigenvalue with one eigenvector mean?}{The matrix is defective and cannot be diagonalised.}
+
+\flashcard{What do the eigenvalues of $K-\omega^2M$ represent in vibration?}{$\omega^2$, the squared natural frequencies.}
+\chapter{Coordinate Transformation}
+
+A coordinate system is a reference framework that uses numbers to name the
+position of a point. The same point can be named by a rectangular triple, by a
+distance and an angle in a plane, or by a radius and two angles in space. This
+chapter defines the four systems used in the course, derives the conversion
+formulas between them, works the conversion examples in full, and then uses the
+Jacobian to find the area and volume elements for integration.
+
+\section{Coordinate systems and the Cartesian system}
+
+\begin{definition}
+A coordinate system is a rule that assigns to every point a set of numbers
+(coordinates) that fixes its position uniquely. The four systems used here are
+the Cartesian (rectangular), the polar, the cylindrical and the spherical
+system.
+\end{definition}
+
+The Cartesian system uses three mutually perpendicular axes $x$, $y$ and $z$
+meeting at the origin $O$. A point $P$ is named by its perpendicular distances
+from the three coordinate planes, $P(x,y,z)$. The distance of $P$ from the
+origin is
+\[
+OP=\sqrt{x^{2}+y^{2}+z^{2}},
+\]
+and the distance between $P(x_1,y_1,z_1)$ and $Q(x_2,y_2,z_2)$ is
+\[
+PQ=\sqrt{(x_2-x_1)^{2}+(y_2-y_1)^{2}+(z_2-z_1)^{2}}.
+\]
+
+\begin{example}
+Find the distance of the point $P(3,4,12)$ from the origin.
+\end{example}
+
+\Solution
+\[
+OP=\sqrt{3^{2}+4^{2}+12^{2}}=\sqrt{9+16+144}=\sqrt{169}=13.
+\]
+The distance is 13 units.
+
+\Verify
+The displacement $(3,4,12)$ forms a box with edges 3, 4 and 12. Its face
+diagonal is $\sqrt{3^2+4^2}=5$, and the space diagonal is
+$\sqrt{5^2+12^2}=\sqrt{169}=13$, the same answer.
+
+\begin{finalanswer}
+\FinalAnswerLabel $OP=13$ units.
+\end{finalanswer}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.46\textwidth]{figures/cartesian3d.png}
+\caption{A point $P(x,y,z)$ in the Cartesian system. Each coordinate is a perpendicular distance from a coordinate plane; the dashed lines show the projection onto the $xy$-plane.}
+\label{fig:cartesian3d}
+\end{figure}
+
+\section{Polar coordinates}
+
+In the plane, a point can be named by its distance from the origin and the
+angle its position vector makes with the positive $x$-axis. The pair $(r,\theta)$
+is written $P(r,\theta)$, where $r\ge 0$ is the distance from $O$ and $\theta$
+is measured anticlockwise from the positive $x$-axis.
+
+\begin{definition}
+The polar coordinates $(r,\theta)$ and Cartesian coordinates $(x,y)$ are
+related by
+\[
+x=r\cos\theta,\qquad y=r\sin\theta
+\]
+and in the reverse direction
+\[
+r=\sqrt{x^{2}+y^{2}},\qquad \theta=\tan^{-1}\!\left(\frac{y}{x}\right),
+\]
+with $\theta$ adjusted to the quadrant that contains the point.
+\end{definition}
+
+The quadrant adjustment is part of the formula, not an optional extra: the
+arctangent of $y/x$ repeats every $\pi$ and cannot tell $(x,y)$ from $(-x,-y)$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.44\textwidth]{figures/polar_plane.png}
+\caption{Polar coordinates: $r$ is the distance from the origin, $\theta$ the anticlockwise angle from the positive $x$-axis.}
+\label{fig:polarplane}
+\end{figure}
+
+\begin{example}
+Convert the polar point $P(4,\pi/3)$ to Cartesian coordinates.
+\end{example}
+
+\Solution
+With $r=4$ and $\theta=\pi/3$,
+\[
+x=4\cos\frac{\pi}{3}=4\cdot\frac12=2,\qquad
+y=4\sin\frac{\pi}{3}=4\cdot\frac{\sqrt3}{2}=2\sqrt3.
+\]
+The Cartesian point is $(2,2\sqrt3)$.
+
+\Verify
+Convert back: $r=\sqrt{2^2+(2\sqrt3)^2}=\sqrt{4+12}=\sqrt{16}=4$ and
+$\theta=\tan^{-1}(2\sqrt3/2)=\tan^{-1}\sqrt3=60^\circ=\pi/3$, which are the
+coordinates started with.
+
+\begin{finalanswer}
+\FinalAnswerLabel $P(4,\pi/3)=(2,\,2\sqrt3)$ in Cartesian coordinates.
+\end{finalanswer}
+
+\begin{example}
+Convert the Cartesian point $(-3,3)$ to polar coordinates.
+\end{example}
+
+\Solution
+\[
+r=\sqrt{(-3)^2+3^2}=\sqrt{18}=3\sqrt2.
+\]
+The point is in the second quadrant, where $\theta$ lies between $90^\circ$
+and $180^\circ$. The reference angle is $\tan^{-1}(3/3)=45^\circ$, so
+\[
+\theta=180^\circ-45^\circ=135^\circ=\frac{3\pi}{4}.
+\]
+The polar point is $(3\sqrt2,135^\circ)$.
+
+\Verify
+$x=3\sqrt2\cos135^\circ=3\sqrt2\cdot(-\sqrt2/2)=-3$ and
+$y=3\sqrt2\sin135^\circ=3\sqrt2\cdot(\sqrt2/2)=3$, returning the starting
+point. A naive $\tan^{-1}(y/x)=\tan^{-1}(-1)=-45^\circ$ would fall in the
+fourth quadrant and fail this check, which is why the quadrant is not optional.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(-3,3)=(3\sqrt2,\,135^\circ)$ in polar coordinates.
+\end{finalanswer}
+
+\section{Cylindrical coordinates}
+
+\begin{definition}
+The cylindrical coordinates $(\rho,\phi,z)$ of a point are its polar
+coordinates in the $xy$-plane together with its height $z$:
+\[
+x=\rho\cos\phi,\qquad y=\rho\sin\phi,\qquad z=z,
+\]
+and
+\[
+\rho=\sqrt{x^{2}+y^{2}},\qquad \phi=\tan^{-1}\!\left(\frac{y}{x}\right),\qquad z=z.
+\]
+\end{definition}
+
+The constant surfaces are worth remembering: $\rho=\text{constant}$ is a
+cylinder about the $z$-axis, $\phi=\text{constant}$ is a half-plane hinged on
+the $z$-axis, and $z=\text{constant}$ is a horizontal plane.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.44\textwidth]{figures/cylindrical.png}
+\caption{Cylindrical coordinates $(\rho,\phi,z)$: $\rho$ is the distance from the $z$-axis, $\phi$ the angle in the $xy$-plane, and $z$ the height.}
+\label{fig:cylindrical}
+\end{figure}
+
+\begin{example}
+Convert the cylindrical point $(\rho,\phi,z)=(4,\pi/3,-2)$ to Cartesian
+coordinates.
+\end{example}
+
+\Solution
+\[
+x=4\cos\frac{\pi}{3}=2,\qquad
+y=4\sin\frac{\pi}{3}=2\sqrt3,\qquad z=-2.
+\]
+The Cartesian point is $(2,2\sqrt3,-2)$.
+
+\Verify
+$\rho=\sqrt{2^2+(2\sqrt3)^2}=\sqrt{4+12}=4$ and
+$\phi=\tan^{-1}(2\sqrt3/2)=60^\circ$, recovering the given cylindrical
+coordinates, while $z=-2$ is unchanged.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(4,\pi/3,-2)=(2,\,2\sqrt3,\,-2)$.
+\end{finalanswer}
+
+\section{Spherical coordinates}
+
+\begin{definition}
+The spherical coordinates $(r,\theta,\phi)$ of a point are its distance $r$
+from the origin, its polar angle $\theta$ measured from the positive $z$-axis,
+and its azimuthal angle $\phi$ measured in the $xy$-plane from the positive
+$x$-axis:
+\[
+x=r\sin\theta\cos\phi,\qquad y=r\sin\theta\sin\phi,\qquad z=r\cos\theta.
+\]
+In reverse,
+\[
+r=\sqrt{x^{2}+y^{2}+z^{2}},\qquad
+\theta=\cos^{-1}\!\left(\frac{z}{r}\right),\qquad
+\phi=\tan^{-1}\!\left(\frac{y}{x}\right).
+\]
+\end{definition}
+
+The ranges are $r\ge0$, $0\le\theta\le\pi$ and $0\le\phi<2\pi$. The constant
+surfaces are a sphere for $r=\text{constant}$, a cone about the $z$-axis for
+$\theta=\text{constant}$, and a half-plane for $\phi=\text{constant}$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.44\textwidth]{figures/spherical.png}
+\caption{Spherical coordinates $(r,\theta,\phi)$: $r$ is the distance from the origin, $\theta$ the polar angle from the positive $z$-axis, $\phi$ the azimuthal angle in the $xy$-plane.}
+\label{fig:spherical}
+\end{figure}
+
+\begin{example}
+Convert the spherical point $P(2,\pi/2,\pi/2)$ to Cartesian coordinates.
+\end{example}
+
+\Solution
+With $r=2$, $\theta=\pi/2$ and $\phi=\pi/2$,
+\[
+x=2\sin\frac{\pi}{2}\cos\frac{\pi}{2}=2(1)(0)=0,\quad
+y=2\sin\frac{\pi}{2}\sin\frac{\pi}{2}=2(1)(1)=2,\quad
+z=2\cos\frac{\pi}{2}=0.
+\]
+The point is $(0,2,0)$ on the positive $y$-axis.
+
+\Verify
+$r=\sqrt{0^2+2^2+0^2}=2$ and $\theta=\cos^{-1}(0/2)=90^\circ=\pi/2$, matching.
+A point with $\theta=\pi/2$ lies in the $xy$-plane, and $\phi=\pi/2$ picks the
+positive $y$-axis, which agrees with $(0,2,0)$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(2,\pi/2,\pi/2)=(0,2,0)$.
+\end{finalanswer}
+
+\begin{example}
+Convert the Cartesian point $(1,1,1)$ to spherical coordinates.
+\end{example}
+
+\Solution
+\[
+r=\sqrt{1^2+1^2+1^2}=\sqrt3,\qquad
+\theta=\cos^{-1}\!\left(\frac{1}{\sqrt3}\right)\approx54.74^\circ,\qquad
+\phi=\tan^{-1}\!\left(\frac{1}{1}\right)=45^\circ.
+\]
+The spherical point is $(\sqrt3,54.74^\circ,45^\circ)$.
+
+\Verify
+\[
+\sqrt3\sin54.74^\circ\cos45^\circ=1,\quad
+\sqrt3\sin54.74^\circ\sin45^\circ=1,\quad
+\sqrt3\cos54.74^\circ=1,
+\]
+which recovers $(1,1,1)$. Also
+$\theta=\cos^{-1}(1/\sqrt3)=\tan^{-1}(\sqrt2)$ for the cube diagonal angle,
+$54.74^\circ$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(1,1,1)=(\sqrt3,\,54.74^\circ,\,45^\circ)$.
+\end{finalanswer}
+
+\section{The conversion examples worked in full}
+
+The following examples are the conversion exercises of the lecture notes.
+
+\begin{example}
+Convert the polar point $P(6,5\pi/6)$ to Cartesian coordinates.
+\end{example}
+
+\Solution
+Here $r=6$ and $\theta=5\pi/6=150^\circ$:
+\[
+x=6\cos150^\circ=6(-0.866)=-5.196,\qquad
+y=6\sin150^\circ=6(0.5)=3.
+\]
+The Cartesian point is $(-5.196,3)$.
+
+\Verify
+$r=\sqrt{(-5.196)^2+3^2}=\sqrt{27+9}=\sqrt{36}=6$, and the point is in the
+second quadrant, so $\theta=180^\circ-30^\circ=150^\circ$, matching the start.
+
+\begin{finalanswer}
+\FinalAnswerLabel $P(6,5\pi/6)=(-5.196,3)$.
+\end{finalanswer}
+
+\begin{example}
+Convert the Cartesian point $(6,8)$ to polar coordinates.
+\end{example}
+
+\Solution
+\[
+r=\sqrt{6^2+8^2}=\sqrt{36+64}=\sqrt{100}=10,\qquad
+\theta=\tan^{-1}\!\left(\frac{8}{6}\right)=\tan^{-1}\!\left(\frac43\right)\approx53.13^\circ.
+\]
+The polar point is $(10,53.13^\circ)$.
+
+\Verify
+$10\cos53.13^\circ=10(0.6)=6$ and $10\sin53.13^\circ=10(0.8)=8$, returning
+the given point. The $3,4,5$ pattern is doubled here, so the hypotenuse
+is $10$ without further work.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(6,8)=(10,53.13^\circ)$.
+\end{finalanswer}
+
+\begin{example}
+Express the cylindrical point $(5,\pi/4,3)$ in Cartesian coordinates.
+\end{example}
+
+\Solution
+\[
+x=5\cos\frac{\pi}{4}=5(0.707)=3.535,\qquad
+y=5\sin\frac{\pi}{4}=3.535,\qquad z=3.
+\]
+The Cartesian point is $(3.535,3.535,3)$.
+
+\Verify
+$\sqrt{3.535^2+3.535^2}=\sqrt{12.5+12.5}=\sqrt{25}=5$ and the angle is
+$45^\circ$, so the converted point returns the cylindrical coordinates.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(5,\pi/4,3)=(3.535,\,3.535,\,3)$.
+\end{finalanswer}
+
+\begin{example}
+Convert the Cartesian point $(6,4,5)$ to cylindrical coordinates.
+\end{example}
+
+\Solution
+\[
+\rho=\sqrt{6^2+4^2}=\sqrt{52}\approx7.21,\quad
+\phi=\tan^{-1}\!\left(\frac{4}{6}\right)\approx33.69^\circ,\quad z=5.
+\]
+The cylindrical point is $(\sqrt{52},33.69^\circ,5)$.
+
+\Verify
+$\sqrt{52}\cos33.69^\circ\approx7.21(0.832)=6$ and
+$\sqrt{52}\sin33.69^\circ\approx7.21(0.555)=4$, recovering the given
+coordinates; $z=5$ is carried through unchanged.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(6,4,5)=(\sqrt{52},\,33.69^\circ,\,5)$.
+\end{finalanswer}
+
+\begin{example}
+Convert the Cartesian point $(3,3,3\sqrt2)$ to spherical coordinates.
+\end{example}
+
+\Solution
+\[
+r=\sqrt{3^2+3^2+(3\sqrt2)^2}=\sqrt{9+9+18}=\sqrt{36}=6.
+\]
+Then
+\[
+\theta=\cos^{-1}\!\left(\frac{3\sqrt2}{6}\right)=\cos^{-1}(0.7071)=45^\circ,
+\qquad
+\phi=\tan^{-1}\!\left(\frac{3}{3}\right)=45^\circ.
+\]
+The spherical point is $(6,45^\circ,45^\circ)$.
+
+\Verify
+$r\sin\theta\cos\phi=6(0.7071)(0.7071)=3$,
+$r\sin\theta\sin\phi=3$, and $r\cos\theta=6(0.7071)=4.243=3\sqrt2$. All
+three coordinates return, which confirms the angles.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(3,3,3\sqrt2)=(6,45^\circ,45^\circ)$.
+\end{finalanswer}
+
+\begin{example}
+Convert the spherical point $(4,\pi/6,\pi/3)$ to Cartesian coordinates.
+\end{example}
+
+\Solution
+With $r=4$, $\theta=\pi/6$ and $\phi=\pi/3$,
+\[
+x=4\sin\frac{\pi}{6}\cos\frac{\pi}{3}=4\cdot\frac12\cdot\frac12=1,
+\]
+\[
+y=4\sin\frac{\pi}{6}\sin\frac{\pi}{3}=4\cdot\frac12\cdot\frac{\sqrt3}{2}=\sqrt3,
+\qquad
+z=4\cos\frac{\pi}{6}=4\cdot\frac{\sqrt3}{2}=2\sqrt3.
+\]
+The Cartesian point is $(1,\sqrt3,2\sqrt3)$.
+
+\Verify
+$r=\sqrt{1+3+12}=\sqrt{16}=4$, and
+$\theta=\cos^{-1}(z/r)=\cos^{-1}(2\sqrt3/4)=\cos^{-1}(\sqrt3/2)=30^\circ=\pi/6$,
+$\phi=\tan^{-1}(\sqrt3/1)=60^\circ=\pi/3$. All three original coordinates
+return.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(4,\pi/6,\pi/3)=(1,\,\sqrt3,\,2\sqrt3)$.
+\end{finalanswer}
+
+\begin{remark}
+The lecture notes use $(r,\theta,\phi)$ with $\theta$ the polar angle from the
+$z$-axis and $\phi$ the azimuthal angle. Many textbooks, especially in physics,
+write the spherical triple as $(\rho,\phi,\theta)$ with $\phi$ polar and
+$\theta$ azimuthal. The symbols in the formula tables below follow the lecture
+convention; when using another book, check which name belongs to which angle
+before substituting.
+\end{remark}
+
+\section{The Jacobian and the volume element}
+
+\begin{definition}
+For a change of coordinates the Jacobian is the determinant of the matrix of
+partial derivatives. Its absolute value is the factor by which an area or
+volume element is scaled:
+\[
+J=\left|\frac{\partial(x,y,z)}{\partial(u,v,w)}\right|,\qquad dV=J\,du\,dv\,dw.
+\]
+\end{definition}
+
+The three volume elements used in the course are
+\[
+\begin{aligned}
+dA&=r\,dr\,d\theta &&\text{(polar)},\\
+dV&=\rho\,d\rho\,d\phi\,dz &&\text{(cylindrical)},\\
+dV&=r^{2}\sin\theta\,dr\,d\theta\,d\phi &&\text{(spherical)}.
+\end{aligned}
+\]
+
+\begin{example}
+Show that the Jacobian of the spherical transformation is $r^{2}\sin\theta$.
+\end{example}
+
+\Solution
+From $x=r\sin\theta\cos\phi$, $y=r\sin\theta\sin\phi$, $z=r\cos\theta$, the
+matrix of partial derivatives is
+\[
+\frac{\partial(x,y,z)}{\partial(r,\theta,\phi)}=
+\begin{bmatrix}
+\sin\theta\cos\phi & r\cos\theta\cos\phi & -r\sin\theta\sin\phi\\
+\sin\theta\sin\phi & r\cos\theta\sin\phi & r\sin\theta\cos\phi\\
+\cos\theta & -r\sin\theta & 0
+\end{bmatrix}.
+\]
+Expanding the determinant along the last row gives two $2\times2$ determinants:
+\[
+\begin{aligned}
+J=\cos\theta
+&\begin{vmatrix}r\cos\theta\cos\phi&-r\sin\theta\sin\phi\\
+r\cos\theta\sin\phi&r\sin\theta\cos\phi\end{vmatrix}\\
++\,r\sin\theta
+&\begin{vmatrix}\sin\theta\cos\phi&-r\sin\theta\sin\phi\\
+\sin\theta\sin\phi&r\sin\theta\cos\phi\end{vmatrix}.
+\end{aligned}
+\]
+The first minor equals
+\[
+r^{2}\sin\theta\cos\theta(\cos^{2}\phi+\sin^{2}\phi)=r^{2}\sin\theta\cos\theta,
+\]
+and the second equals
+\[
+r\sin^{2}\theta(\cos^{2}\phi+\sin^{2}\phi)=r\sin^{2}\theta.
+\]
+Therefore
+\[
+J=r^{2}\sin\theta\cos^{2}\theta+r^{2}\sin^{3}\theta
+=r^{2}\sin\theta(\cos^{2}\theta+\sin^{2}\theta)=r^{2}\sin\theta.
+\]
+
+\Verify
+The Jacobian is $r^{2}\sin\theta$; multiply by $dr\,d\theta\,d\phi$ and check
+on the sphere of radius $R$: the integral
+$\int_0^{2\pi}\int_0^{\pi}\int_0^{R}r^2\sin\theta\,dr\,d\theta\,d\phi$
+equals $\frac{R^3}{3}\cdot2\cdot2\pi=\frac43\pi R^3$, the known volume of
+the sphere.
+
+\begin{finalanswer}
+\FinalAnswerLabel $J=\left|\dfrac{\partial(x,y,z)}{\partial(r,\theta,\phi)}\right|=r^{2}\sin\theta$.
+\end{finalanswer}
+
+\begin{remark}
+In cylindrical coordinates the Jacobian is $\rho$, the same factor as in polar
+coordinates with $z$ simply copied across at unit scale. Adding a variable
+that is copied unchanged does not change the Jacobian factor, which is why the
+cylindrical volume element is $\rho\,d\rho\,d\phi\,dz$.
+\end{remark}
+
+\section{Integration in the new coordinates}
+
+\begin{example}
+Find the area of a circle of radius 3 using polar coordinates.
+\end{example}
+
+\Solution
+The circle is the region $0\le r\le3$, $0\le\theta\le2\pi$. Using
+$dA=r\,dr\,d\theta$,
+\[
+A=\int_{0}^{2\pi}\int_{0}^{3}r\,dr\,d\theta
+=\int_{0}^{2\pi}\left[\frac{r^{2}}{2}\right]_{0}^{3}d\theta
+=\int_{0}^{2\pi}\frac{9}{2}\,d\theta=9\pi.
+\]
+
+\Verify
+The area of a circle is $\pi r^{2}=\pi(3)^{2}=9\pi\approx28.27$ square
+units, matching the integral exactly.
+
+\begin{finalanswer}
+\FinalAnswerLabel $A=9\pi\approx28.27$ square units.
+\end{finalanswer}
+
+\begin{example}
+Find the volume of a cylinder of radius 2 m and height 5 m using cylindrical
+coordinates.
+\end{example}
+
+\Solution
+The region is $0\le\rho\le2$, $0\le\phi\le2\pi$, $0\le z\le5$:
+\[
+V=\int_{0}^{2\pi}\int_{0}^{2}\int_{0}^{5}\rho\,dz\,d\rho\,d\phi
+=\int_{0}^{2\pi}\int_{0}^{2}5\rho\,d\rho\,d\phi
+=\int_{0}^{2\pi}\left[\frac{5\rho^{2}}{2}\right]_{0}^{2}d\phi
+=\int_{0}^{2\pi}10\,d\phi=20\pi.
+\]
+
+\Verify
+The volume of a cylinder is $\pi r^{2}h=\pi(2)^{2}(5)=20\pi\approx62.83$ m$^3$,
+which matches.
+
+\begin{finalanswer}
+\FinalAnswerLabel $V=20\pi\approx62.83$ m$^3$.
+\end{finalanswer}
+
+\begin{example}
+Find the volume of a sphere of radius 3 m using spherical coordinates.
+\end{example}
+
+\Solution
+The region is $0\le r\le3$, $0\le\theta\le\pi$, $0\le\phi\le2\pi$. With
+$dV=r^{2}\sin\theta\,dr\,d\theta\,d\phi$,
+\[
+V=\int_{0}^{2\pi}\int_{0}^{\pi}\int_{0}^{3}r^{2}\sin\theta\,dr\,d\theta\,d\phi
+=\int_{0}^{2\pi}\int_{0}^{\pi}9\sin\theta\,d\theta\,d\phi
+=\int_{0}^{2\pi}18\,d\phi=36\pi.
+\]
+
+\Verify
+The volume of a sphere is $\frac43\pi r^{3}=\frac43\pi(27)=36\pi\approx113.10$
+m$^3$, matching. Also the $\theta$ integral
+$\int_0^\pi\sin\theta\,d\theta=[-\cos\theta]_0^\pi=2$ gives the factor 2 used
+above.
+
+\begin{finalanswer}
+\FinalAnswerLabel $V=36\pi\approx113.10$ m$^3$.
+\end{finalanswer}
+
+\begin{example}
+Find the volume of a cone of base radius $R$ and height $h$ using cylindrical
+coordinates.
+\end{example}
+
+\Solution
+At height $z$ the cone narrows linearly: the radius is
+$\rho=R(1-z/h)$, so the cone is $0\le\rho\le R(1-z/h)$, $0\le z\le h$,
+$0\le\phi\le2\pi$. Then
+\[
+V=\int_{0}^{2\pi}\int_{0}^{h}\int_{0}^{R(1-z/h)}\rho\,d\rho\,dz\,d\phi
+=2\pi\int_{0}^{h}\frac{R^{2}}{2}\left(1-\frac{z}{h}\right)^{2}dz
+=\pi R^{2}\cdot\frac{h}{3}=\frac13\pi R^{2}h.
+\]
+
+\Verify
+This is the standard cone formula $\frac13\pi R^{2}h$. For $R=3$, $h=7$ it
+gives $66$, matching the direct volume calculation of the solid geometry
+chapter.
+
+\begin{finalanswer}
+\FinalAnswerLabel $V=\dfrac13\pi R^{2}h$.
+\end{finalanswer}
+
+\section{Conversion summary}
+
+\begin{center}\small
+\begin{tabular}{@{}p{1.8cm}p{5.3cm}p{6.0cm}@{}}
+\toprule
+System & To Cartesian & From Cartesian \\
+\midrule
+Polar & $x=r\cos\theta$, $y=r\sin\theta$ & $r=\sqrt{x^2+y^2}$, $\theta=\tan^{-1}(y/x)$ \\
+Cylindrical & $x=\rho\cos\phi$, $y=\rho\sin\phi$, $z=z$ & $\rho=\sqrt{x^2+y^2}$, $\phi=\tan^{-1}(y/x)$, $z=z$ \\
+Spherical & $x=r\sin\theta\cos\phi$, $y=r\sin\theta\sin\phi$, $z=r\cos\theta$ & $r=\sqrt{x^2+y^2+z^2}$, $\theta=\cos^{-1}(z/r)$, $\phi=\tan^{-1}(y/x)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Volume element & Expression \\
+\midrule
+Polar area & $dA=r\,dr\,d\theta$ \\
+Cylindrical volume & $dV=\rho\,d\rho\,d\phi\,dz$ \\
+Spherical volume & $dV=r^{2}\sin\theta\,dr\,d\theta\,d\phi$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Formula guide}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{4.7cm}@{}}
+\toprule
+Formula & Use when & Common pitfall \\
+\midrule
+$r=\sqrt{x^2+y^2}$, $\theta=\tan^{-1}(y/x)$ &
+\textbf{converting a Cartesian point to polar} or cylindrical coordinates &
+forgetting the quadrant adjustment when $x<0$ \\
+$x=r\cos\theta$, $y=r\sin\theta$ &
+polar to Cartesian, or setting up an area element &
+using degrees in a formula written for radians \\
+$x=r\sin\theta\cos\phi$, $y=r\sin\theta\sin\phi$, $z=r\cos\theta$ &
+spherical to Cartesian &
+swapping $\theta$ and $\phi$, or placing $\sin\theta$ on $z$ instead of $\cos\theta$ \\
+$dV=r^{2}\sin\theta\,dr\,d\theta\,d\phi$ &
+integrating over a spherical region &
+omitting the $\sin\theta$ factor, which undercounts the volume \\
+$dA=r\,dr\,d\theta$ &
+area integrals in polar coordinates &
+forgetting the $r$ factor and integrating $dr\,d\theta$ directly \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{In-Betweens}
+
+\begin{itemize}[leftmargin=1.2em, itemsep=4pt]
+\item The angle $\theta$ in polar coordinates is not unique: $(r,\theta)$ and
+$(r,\theta+2\pi)$ name the same point. The convention is $\theta$ in
+$[0,2\pi)$.
+\item $\rho$ in cylindrical coordinates is never negative; a negative value
+would be rewritten with $\phi$ increased by $\pi$.
+\item On the $z$-axis the azimuthal angle $\phi$ is undefined because the
+point lies on the axis of the cylindrical system.
+\item $\theta=0$ in spherical coordinates lies on the positive $z$-axis and
+$\theta=\pi$ on the negative one; $\phi$ is free at both poles.
+\item The spherical area element on the unit sphere is
+$\sin\theta\,d\theta\,d\phi$, the surface of a sphere sector.
+\item A spherical wedge of angle $\Delta\phi$ has volume
+$\frac13r^{3}\sin\theta\,\Delta\theta\,\Delta\phi$ in the limit of small
+increments.
+\item Cylindrical symmetry is a signal: a problem stated with distances to an
+axis (a pipe, a wire, a rotating shaft) is usually easiest in $(\rho,\phi,z)$.
+\end{itemize}
+
+\section{Flashcards}
+
+\flashcard{How do you convert polar $(r,\theta)$ to Cartesian?}{$x=r\cos\theta$, $y=r\sin\theta$.}
+
+\flashcard{What is the cylindrical coordinate triple?}{$(\rho,\phi,z)$: distance from the $z$-axis, angle in the $xy$-plane, height.}
+
+\flashcard{What are the spherical conversions to Cartesian?}{$x=r\sin\theta\cos\phi$, $y=r\sin\theta\sin\phi$, $z=r\cos\theta$.}
+
+\flashcard{What is the spherical volume element?}{$dV=r^{2}\sin\theta\,dr\,d\theta\,d\phi$.}
+
+\flashcard{What is the polar area element?}{$dA=r\,dr\,d\theta$.}
+
+\flashcard{Which angle is polar in the lecture convention for spherical coordinates?}{$\theta$, measured from the positive $z$-axis; $\phi$ is azimuthal.}
+\chapter{Functions of Several Variables}
+
+Most engineering quantities depend on more than one variable at a time. The
+temperature of a machine depends on position and on time; the power lost in a
+cable depends on the current and on the resistance; the electric potential in a
+region depends on all three spatial coordinates. This chapter extends the
+calculus of one variable to functions of two and three variables: domain and
+range, level curves, limits, partial derivatives, the total differential, the
+gradient, the directional derivative, the tangent plane and the chain rule.
+
+\section{Functions of two and three variables}
+
+\begin{definition}
+A function of two variables assigns to each ordered pair $(x,y)$ in a set $D$ a
+real number $z=f(x,y)$. The set $D$ is the domain. A function of three variables
+is written $w=f(x,y,z)$.
+\end{definition}
+
+The variables that can be chosen freely are the independent variables; the
+value they determine is the dependent variable. For $z=f(x,y)$, $x$ and $y$ are
+independent and $z$ is dependent.
+
+\begin{example}
+For $z=f(x,y)=2x^{2}+3y^{2}+4xy$, evaluate the function at $x=2$, $y=1$.
+\end{example}
+
+\Solution
+Substitute both values:
+\[
+z=2(2)^{2}+3(1)^{2}+4(2)(1)=2(4)+3(1)+8=8+3+8=19.
+\]
+
+\Verify
+Group the terms differently:
+$z=2x^{2}+4xy+3y^{2}=2x(x+2y)+3y^{2}$. At $(2,1)$ this is
+$4(2+2)+3=16+3=19$, the same value.
+
+\begin{finalanswer}
+\FinalAnswerLabel $f(2,1)=19$.
+\end{finalanswer}
+
+\begin{example}
+Evaluate $f(x,y,z)=3x^{2}+2y^{2}+z^{2}$ at $x=1$, $y=2$, $z=3$.
+\end{example}
+
+\Solution
+\[
+f(1,2,3)=3(1)^{2}+2(2)^{2}+(3)^{2}=3+8+9=20.
+\]
+
+\Verify
+Each term is a square scaled by its coefficient: $3\cdot1=3$, $2\cdot4=8$,
+$1\cdot9=9$, and the sum $3+8+9=20$ matches.
+
+\begin{finalanswer}
+\FinalAnswerLabel $f(1,2,3)=20$.
+\end{finalanswer}
+
+\section{Domain and range}
+
+The domain of a function of several variables is the set of all input points
+for which every part of the defining expression is defined and real. The range
+is the set of all output values the function can produce on that domain.
+
+\begin{example}
+Find the domain and range of $f(x,y)=\sqrt{16-x^{2}-y^{2}}$.
+\end{example}
+
+\Solution
+The square root requires a non-negative argument:
+\[
+16-x^{2}-y^{2}\ge0\quad\Longrightarrow\quad x^{2}+y^{2}\le16.
+\]
+The domain is the disk of radius 4 centred at the origin, boundary included.
+On this disk $x^{2}+y^{2}\ge0$, so $16-x^{2}-y^{2}\le16$ and the square root
+lies between 0 and 4. The range is therefore $[0,4]$.
+
+\Verify
+The largest value occurs at the centre, $f(0,0)=\sqrt{16}=4$. The smallest is
+0 anywhere on the circle $x^{2}+y^{2}=16$. Since the function is continuous and
+the domain is connected, every intermediate value between 0 and 4 is attained.
+
+\begin{finalanswer}
+\FinalAnswerLabel domain $x^{2}+y^{2}\le16$; range $0\le f(x,y)\le4$.
+\end{finalanswer}
+
+\section{Level curves and surfaces}
+
+A level curve of $f(x,y)$ is the set of points where the function takes a fixed
+constant value, $f(x,y)=c$. It is the two-dimensional version of the contour
+line on a map. For $z=x^{2}+y^{2}$, setting $z=c$ gives
+\[
+x^{2}+y^{2}=c,\qquad c\ge0,
+\]
+a family of circles of increasing radius as $c$ grows.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.42\textwidth]{figures/level_curves.png}
+\caption{Level curves of $z=x^{2}+y^{2}$ are circles $x^{2}+y^{2}=c$. Each circle gathers the points where the surface has the same height, so a set of level curves reads as a contour map of the surface.}
+\label{fig:levelcurves}
+\end{figure}
+
+Level curves carry a physical meaning: isotherms on a temperature map,
+equipotential lines in an electric field, and isobars on a weather chart are all
+level curves of functions of two variables.
+
+\paragraph{Representations of a surface.} A surface in three dimensions can be
+described in three ways:
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt]
+\item Explicit: $z=f(x,y)$, one variable isolated. Example: $z=x^{2}+y^{2}$,
+a circular paraboloid.
+\item Implicit: $F(x,y,z)=0$. Example: $x^{2}+y^{2}+z^{2}-r^{2}=0$, the
+sphere of radius $r$.
+\item Parametric: $\mathbf{r}(u,v)=x(u,v)\mathbf{i}+y(u,v)\mathbf{j}+z(u,v)\mathbf{k}$.
+A sphere of radius $a$ is
+\[
+x=a\sin v\cos u,\quad y=a\sin v\sin u,\quad z=a\cos v,
+\quad 0\le u\le2\pi,\ 0\le v\le\pi.
+\]
+\end{enumerate}
+
+\begin{remark}
+The parametric form is the one that generalises to surface integration. The
+parameters $u$ and $v$ are two angles on the sphere, and the pair of them names
+every point on the surface once. The same three forms describe a plane
+$Ax+By+Cz+D=0$, a circular cylinder $x^{2}+y^{2}=r^{2}$ and a hyperbolic
+paraboloid $z=x^{2}-y^{2}$.
+\end{remark}
+
+\section{Limits and continuity}
+
+\begin{definition}
+The limit of $f(x,y)$ as $(x,y)$ approaches $(a,b)$ is $L$ when $f(x,y)$ gets
+arbitrarily close to $L$ for every path by which $(x,y)$ approaches $(a,b)$.
+The function is continuous at $(a,b)$ when
+$\lim_{(x,y)\to(a,b)}f(x,y)=f(a,b)$.
+\end{definition}
+
+For a polynomial the limit is simply the value at the point.
+
+\begin{example}
+Evaluate $\displaystyle\lim_{(x,y)\to(1,2)}(x^{2}+3xy+y^{2})$.
+\end{example}
+
+\Solution
+A polynomial is continuous everywhere, so substitute $x=1$, $y=2$:
+\[
+1^{2}+3(1)(2)+2^{2}=1+6+4=11.
+\]
+
+\Verify
+Approach along the horizontal line $y=2$:
+$x^{2}+6x+4\to1+6+4=11$ as $x\to1$. Approach along the vertical line $x=1$:
+$1+3y+y^{2}\to1+6+4=11$ as $y\to2$. Both paths, and every other, agree on 11.
+
+\begin{finalanswer}
+\FinalAnswerLabel the limit is $11$.
+\end{finalanswer}
+
+\begin{remark}
+For a quotient the paths matter. A limit that gives different results along two
+different paths, such as approaching the origin along a line and along a
+parabola, does not exist. This is the point a function of one variable does not
+have to consider.
+\end{remark}
+
+\section{Partial derivatives}
+
+\begin{definition}
+The partial derivative of $f(x,y)$ with respect to $x$ is obtained by
+differentiating with respect to $x$ while treating every other variable as a
+constant:
+\[
+f_x=\frac{\partial f}{\partial x}=\lim_{h\to0}\frac{f(x+h,y)-f(x,y)}{h}.
+\]
+The partial derivative with respect to $y$ is defined the same way, holding $x$
+fixed.
+\end{definition}
+
+\begin{example}
+Find the first partial derivatives of $z=3x^{2}y+4xy^{2}+5y^{3}$.
+\end{example}
+
+\Solution
+With respect to $x$, hold $y$ constant:
+\[
+\frac{\partial z}{\partial x}=6xy+4y^{2}.
+\]
+With respect to $y$, hold $x$ constant:
+\[
+\frac{\partial z}{\partial y}=3x^{2}+8xy+15y^{2}.
+\]
+
+\Verify
+Each term differentiates by the power rule. For the $x$ derivative the term
+$3x^{2}y$ gives $2\cdot3xy=6xy$, the term $4xy^{2}$ gives $4y^{2}$, and
+$5y^{3}$ is constant in $x$, so it contributes 0. The same reading term by term
+confirms the $y$ derivative.
+
+\begin{finalanswer}
+\FinalAnswerLabel $z_x=6xy+4y^{2}$,\quad $z_y=3x^{2}+8xy+15y^{2}$.
+\end{finalanswer}
+
+\begin{definition}
+Second-order partial derivatives differentiate a first partial derivative
+again. The mixed derivatives are $z_{xy}=\partial/\partial x(\partial z/\partial y)$
+and $z_{yx}=\partial/\partial y(\partial z/\partial x)$; for a smooth function
+they are equal.
+\end{definition}
+
+\begin{example}
+Find all second partial derivatives of $z=x^{3}y^{2}+2x^{2}y$.
+\end{example}
+
+\Solution
+First derivatives:
+\[
+z_x=3x^{2}y^{2}+4xy,\qquad z_y=2x^{3}y+2x^{2}.
+\]
+Differentiating again:
+\[
+z_{xx}=6xy^{2}+4y,\qquad z_{yy}=2x^{3},
+\]
+\[
+z_{xy}=\frac{\partial}{\partial y}(3x^{2}y^{2}+4xy)=6x^{2}y+4x,
+\qquad
+z_{yx}=\frac{\partial}{\partial x}(2x^{3}y+2x^{2})=6x^{2}y+4x.
+\]
+The mixed derivatives agree.
+
+\Verify
+Differentiating $z_x$ with respect to $y$, the term $3x^{2}y^{2}$ gives
+$6x^{2}y$ and $4xy$ gives $4x$. Differentiating $z_y$ with respect to $x$,
+$2x^{3}y$ gives $6x^{2}y$ and $2x^{2}$ gives $4x$. Both orders give
+$6x^{2}y+4x$, matching the theorem that mixed partials commute.
+
+\begin{finalanswer}
+\FinalAnswerLabel $z_{xx}=6xy^{2}+4y$, $z_{yy}=2x^{3}$,
+$z_{xy}=z_{yx}=6x^{2}y+4x$.
+\end{finalanswer}
+
+\section{Total differential}
+
+\begin{definition}
+The total differential of $z=f(x,y)$ is
+\[
+dz=\frac{\partial z}{\partial x}\,dx+\frac{\partial z}{\partial y}\,dy,
+\]
+and for $w=f(x,y,z)$ it is
+$dw=w_x\,dx+w_y\,dy+w_z\,dz$.
+\end{definition}
+
+The total differential estimates the change in the function when all its
+variables change by small amounts at once.
+
+\begin{example}
+Find the total differential of $z=x^{2}+3xy+y^{2}$.
+\end{example}
+
+\Solution
+\[
+z_x=2x+3y,\qquad z_y=3x+2y,
+\]
+so
+\[
+dz=(2x+3y)\,dx+(3x+2y)\,dy.
+\]
+
+\Verify
+Differentiate along a small change at the point $(1,1)$: the formula gives
+$dz=(2+3)dx+(3+2)dy=5dx+5dy$. A direct evaluation of the function at
+$(1+dx,1+dy)$ agrees to first order, since
+$(1+dx)^2+3(1+dx)(1+dy)+(1+dy)^2=5+5dx+5dy+$ quadratic terms.
+
+\begin{finalanswer}
+\FinalAnswerLabel $dz=(2x+3y)\,dx+(3x+2y)\,dy$.
+\end{finalanswer}
+
+\section{The gradient}
+
+\begin{definition}
+For a scalar function $V(x,y,z)$ the gradient is the vector
+\[
+\nabla V=\frac{\partial V}{\partial x}\mathbf{i}
++\frac{\partial V}{\partial y}\mathbf{j}
++\frac{\partial V}{\partial z}\mathbf{k}.
+\]
+It points in the direction of steepest increase of $V$ and its magnitude is the
+rate of increase in that direction.
+\end{definition}
+
+In electrostatics the electric field intensity is the negative gradient of the
+potential,
+\[
+\mathbf{E}=-\nabla V,
+\]
+the minus sign recording that the field points from higher to lower potential.
+
+\begin{example}
+Given the potential $V=4x^{2}+3y^{2}+2z^{2}$, find the gradient and the electric
+field intensity $\mathbf{E}=-\nabla V$.
+\end{example}
+
+\Solution
+Differentiate term by term:
+\[
+\nabla V=\frac{\partial V}{\partial x}\mathbf{i}
++\frac{\partial V}{\partial y}\mathbf{j}
++\frac{\partial V}{\partial z}\mathbf{k}
+=8x\,\mathbf{i}+6y\,\mathbf{j}+4z\,\mathbf{k},
+\]
+so
+\[
+\mathbf{E}=-8x\,\mathbf{i}-6y\,\mathbf{j}-4z\,\mathbf{k}.
+\]
+
+\Verify
+At $(1,2,1)$ the field is $-8\mathbf{i}-12\mathbf{j}-4\mathbf{k}$. The field
+is negative the gradient by construction, and the units of $\mathbf{E}$ are
+volts per metre when $V$ is in volts and the coordinates in metres. The
+magnitude is $\sqrt{64+144+16}=\sqrt{224}\approx14.97$ V/m.
+
+\begin{finalanswer}
+\FinalAnswerLabel $\nabla V=8x\mathbf{i}+6y\mathbf{j}+4z\mathbf{k}$,\quad
+$\mathbf{E}=-8x\mathbf{i}-6y\mathbf{j}-4z\mathbf{k}$.
+\end{finalanswer}
+
+\section{Directional derivatives}
+
+\begin{definition}
+The directional derivative of $f$ at a point in the direction of the unit
+vector $\mathbf{u}$ is
+\[
+D_{\mathbf{u}}f=\nabla f\cdot\mathbf{u}.
+\]
+It gives the rate at which $f$ changes as one moves from the point in that
+direction.
+\end{definition}
+
+\begin{example}
+Find the directional derivative of $f(x,y)=x^{2}+y^{2}$ at $(1,2)$ in the
+direction of $\mathbf{a}=3\mathbf{i}+4\mathbf{j}$.
+\end{example}
+
+\Solution
+The gradient is $\nabla f=2x\mathbf{i}+2y\mathbf{j}$, so at $(1,2)$ it is
+$\nabla f=2\mathbf{i}+4\mathbf{j}$. The direction must be a unit vector:
+\[
+|\mathbf{a}|=\sqrt{3^{2}+4^{2}}=5,\qquad
+\mathbf{u}=\frac35\mathbf{i}+\frac45\mathbf{j}.
+\]
+Then
+\[
+D_{\mathbf{u}}f=\nabla f\cdot\mathbf{u}
+=(2)\left(\tfrac35\right)+(4)\left(\tfrac45\right)
+=\tfrac65+\tfrac{16}{5}=\tfrac{22}{5}=4.4.
+\]
+
+\Verify
+The magnitude of the gradient at $(1,2)$ is $\sqrt{2^2+4^2}=\sqrt{20}\approx4.472$.
+The angle between $\nabla f=(2,4)$ and $\mathbf{u}=(3,4)$ is
+$\cos\theta=(6+16)/(\sqrt{20}\cdot5)=22/(5\sqrt{20})\approx0.9839$, so
+$D=\sqrt{20}\cos\theta=22/5=4.4$. It lies below the maximum rate $|\nabla f|$,
+as it must.
+
+\begin{finalanswer}
+\FinalAnswerLabel $D_{\mathbf{u}}f=\dfrac{22}{5}=4.4$.
+\end{finalanswer}
+
+\section{Tangent plane and normal}
+
+\begin{definition}
+The tangent plane to $z=f(x,y)$ at the point $(a,b,f(a,b))$ is
+\[
+z-f(a,b)=f_x(a,b)(x-a)+f_y(a,b)(y-b).
+\]
+For a surface given implicitly by $F(x,y,z)=0$, the normal vector at a point
+is $\mathbf{n}=\nabla F$, and the normal line through $(x_0,y_0,z_0)$ is
+$\mathbf{r}=\mathbf{r}_0+t\nabla F(x_0,y_0,z_0)$.
+\end{definition}
+
+\begin{example}
+Find the tangent plane to $z=x^{2}+y^{2}$ at the point $(1,2,5)$.
+\end{example}
+
+\Solution
+$f_x=2x$ and $f_y=2y$, so at $(1,2)$,
+\[
+f_x(1,2)=2,\qquad f_y(1,2)=4,\qquad f(1,2)=5.
+\]
+The tangent plane is
+\[
+z-5=2(x-1)+4(y-2)
+\quad\Longrightarrow\quad z=2x+4y-5.
+\]
+
+\Verify
+The point $(1,2,5)$ satisfies the plane: $5=2+8-5$. The normal vector of the
+plane is $(2,4,-1)$ in the form $z-2x-4y+5=0$, which agrees with
+$\nabla(z-x^{2}-y^{2})=(-2x,-2y,1)$ evaluated at $(1,2)$, giving $(-2,-4,1)$,
+a multiple of the plane normal.
+
+\begin{finalanswer}
+\FinalAnswerLabel $z=2x+4y-5$.
+\end{finalanswer}
+
+\section{The chain rule}
+
+\begin{definition}
+When $z=f(x,y)$ and $x=x(t)$, $y=y(t)$ both depend on $t$, then
+\[
+\frac{dz}{dt}=\frac{\partial z}{\partial x}\frac{dx}{dt}
++\frac{\partial z}{\partial y}\frac{dy}{dt}.
+\]
+\end{definition}
+
+\begin{example}
+Given $z=x^{2}+y^{2}$ with $x=2t$ and $y=3t$, find $dz/dt$.
+\end{example}
+
+\Solution
+\[
+\frac{dz}{dt}=2x\frac{dx}{dt}+2y\frac{dy}{dt}=2x(2)+2y(3)=4x+6y.
+\]
+Substituting $x=2t$ and $y=3t$,
+\[
+\frac{dz}{dt}=4(2t)+6(3t)=8t+18t=26t.
+\]
+
+\Verify
+Substitute first and differentiate once with respect to $t$:
+$z=(2t)^{2}+(3t)^{2}=4t^{2}+9t^{2}=13t^{2}$, so $dz/dt=26t$. The two routes
+agree.
+
+\begin{finalanswer}
+\FinalAnswerLabel $\dfrac{dz}{dt}=26t$.
+\end{finalanswer}
+
+\section{An engineering application in full}
+
+\begin{example}
+The electric potential in a region is $V(x,y,z)=5x^{2}+4y^{2}+3z^{2}$.
+Find the potential at $(1,2,1)$, the electric field intensity there, and its
+magnitude.
+\end{example}
+
+\Solution
+At the point,
+\[
+V(1,2,1)=5(1)^{2}+4(2)^{2}+3(1)^{2}=5+16+3=24\ \text{V}.
+\]
+The gradient is
+\[
+\nabla V=10x\,\mathbf{i}+8y\,\mathbf{j}+6z\,\mathbf{k},
+\]
+so
+\[
+\mathbf{E}=-\nabla V=-10x\,\mathbf{i}-8y\,\mathbf{j}-6z\,\mathbf{k}
+=-10\mathbf{i}-16\mathbf{j}-6\mathbf{k}\ \text{V/m}
+\]
+at $(1,2,1)$. Its magnitude is
+\[
+|\mathbf{E}|=\sqrt{10^{2}+16^{2}+6^{2}}=\sqrt{100+256+36}=\sqrt{392}\approx19.80\ \text{V/m}.
+\]
+
+\Verify
+Each partial derivative follows the power rule: $\partial(5x^2)/\partial x=10x$,
+$\partial(4y^2)/\partial y=8y$, $\partial(3z^2)/\partial z=6z$. The magnitude
+check $\sqrt{392}=19.799$ agrees, and the negative sign confirms that
+$\mathbf{E}$ points from higher to lower potential.
+
+\begin{finalanswer}
+\FinalAnswerLabel $V=24$ V; $\mathbf{E}=-10\mathbf{i}-16\mathbf{j}-6\mathbf{k}$ V/m;
+$|\mathbf{E}|\approx19.80$ V/m.
+\end{finalanswer}
+
+\section{Formula sheet}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Concept & Formula \\
+\midrule
+Function of two variables & $z=f(x,y)$ \\
+Implicit surface & $F(x,y,z)=0$ \\
+Parametric surface & $\mathbf{r}=\mathbf{r}(u,v)$ \\
+Partial derivatives & $f_x$, $f_y$ \\
+Total differential & $dz=f_x\,dx+f_y\,dy$ \\
+Gradient & $\nabla f=f_x\mathbf{i}+f_y\mathbf{j}+f_z\mathbf{k}$ \\
+Directional derivative & $D_{\mathbf{u}}f=\nabla f\cdot\mathbf{u}$ \\
+Electric field & $\mathbf{E}=-\nabla V$ \\
+Tangent plane & $z-f(a,b)=f_x(x-a)+f_y(y-b)$ \\
+Normal vector & $\mathbf{n}=\nabla F$ \\
+Chain rule & $\dfrac{dz}{dt}=\dfrac{\partial z}{\partial x}\dfrac{dx}{dt}+\dfrac{\partial z}{\partial y}\dfrac{dy}{dt}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Formula guide}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{4.7cm}@{}}
+\toprule
+Formula & Use when & Common pitfall \\
+\midrule
+$f_x$: differentiate in $x$, hold $y$ constant &
+\textbf{a partial derivative is asked} for a function of several variables &
+differentiating the other variable too instead of treating it as a constant \\
+$dz=f_x\,dx+f_y\,dy$ &
+a small change in all variables is required at once &
+using $\partial z/\partial x$ alone when both variables change \\
+$D_{\mathbf{u}}f=\nabla f\cdot\mathbf{u}$ &
+the rate of change in a stated direction is wanted &
+using the direction vector itself instead of a unit vector \\
+$z-f(a,b)=f_x(x-a)+f_y(y-b)$ &
+the tangent plane to $z=f(x,y)$ is required &
+evaluating the derivatives at the wrong point, or dropping the negative \\
+$\mathbf{E}=-\nabla V$ &
+the field from a potential is required &
+forgetting the minus sign, which reverses the field direction \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{In-Betweens}
+
+\begin{itemize}[leftmargin=1.2em, itemsep=4pt]
+\item Partial derivatives allow the other variables to be constants but not
+the point: $f_x(1,2)$ means the derivative function evaluated at $(1,2)$.
+\item The mixed partial derivatives are equal for a smooth function:
+$z_{xy}=z_{yx}$. This is Clairaut's theorem, and it is a check on the algebra.
+\item The gradient is perpendicular to the level curve at every point. This
+is why equipotential lines and electric field lines cross at right angles.
+\item The directional derivative is largest along the gradient, equal to
+$|\nabla f|$, and zero perpendicular to it.
+\item The total differential is the first-order Taylor approximation in
+several variables; the true change differs from it by second-order terms.
+\item A function can have partial derivatives at a point and still not be
+continuous there. Partial derivatives test only two of the infinitely many
+directions.
+\end{itemize}
+
+\section{Flashcards}
+
+\flashcard{What is a function of two variables?}{A rule $z=f(x,y)$ giving a real number for each pair $(x,y)$ in its domain.}
+
+\flashcard{How is a partial derivative with respect to $x$ taken?}{Differentiate in $x$ treating every other variable as a constant.}
+
+\flashcard{What is the total differential of $z=f(x,y)$?}{$dz=f_x\,dx+f_y\,dy$.}
+
+\flashcard{What does the gradient of a scalar field give?}{The direction of greatest increase, with magnitude equal to the steepest rate.}
+
+\flashcard{How does the electric field relate to the potential?}{$\mathbf{E}=-\nabla V$.}
+
+\flashcard{What is the directional derivative formula?}{$D_{\mathbf{u}}f=\nabla f\cdot\mathbf{u}$, with $\mathbf{u}$ a unit vector.}
+
+\flashcard{What is the tangent plane to $z=f(x,y)$ at $(a,b)$?}{$z-f(a,b)=f_x(a,b)(x-a)+f_y(a,b)(y-b)$.}
+\chapter{Applications to Design, Analysis and Optimisation}
+
+Engineering mathematics is used in three linked jobs: design a system that meets
+a requirement, analyse how the system behaves, and optimise the choice among
+acceptable designs. This chapter shows how the calculus and linear algebra of the
+earlier chapters serve those jobs, then works the standard optimisation problems:
+minimum production cost, maximum power transfer, the largest area for a given
+perimeter, and the least material for a tank of given volume.
+
+\section{Design, analysis and optimisation}
+
+\begin{definition}
+Engineering design is the process of developing a system, structure, machine
+or component that satisfies stated requirements. Engineering analysis is the
+mathematical study of the behaviour and performance of such a system.
+Optimisation is the search for the best possible solution of a problem under
+given conditions or constraints.
+\end{definition}
+
+Mathematics supports design in several concrete tasks: choosing dimensions,
+calculating forces, stresses and electrical quantities, selecting materials,
+estimating energy requirements, and proving safety and reliability. Analysis
+predicts the response of a system under different conditions: voltage, current
+and power in a circuit; heat transfer and fluid flow; structural loads and
+deformation; and the onset of failure. Optimisation completes the picture by
+choosing, among all the designs that analysis says are safe, the one that is
+cheapest, lightest, most efficient or most powerful.
+
+\section{Mathematical techniques in design and analysis}
+
+\paragraph{Differentiation.} The derivative gives the rate of change of one
+quantity with respect to another. It finds maximum and minimum values by
+locating where the slope is zero, and it gives velocity and acceleration from a
+position function. Typical uses: maximum power output, maximum efficiency,
+rate of change of temperature.
+
+\paragraph{Integration.} Integration is the reverse of differentiation and
+accumulates a rate into a total. It computes distance from velocity, energy
+consumed from power, the area and volume of a component, and the work done by a
+variable force.
+
+\paragraph{Differential equations.} A differential equation relates a function
+to its derivatives and models how a system evolves. A capacitor discharging
+through a resistor, a body cooling, and a current building in an inductive
+circuit are each described by a first-order differential equation.
+
+\paragraph{Linear algebra.} Matrices organise systems of linear equations into
+the form $AX=B$ and solve them in one step by the inverse. The same algebra
+represents the transformations of computer graphics and the mesh equations of a
+circuit, as Chapter 1 showed.
+
+\section{Optimisation by differentiation}
+
+For a function $y=f(x)$ of one decision variable, a stationary point occurs
+where the first derivative vanishes:
+\[
+\frac{dy}{dx}=0.
+\]
+The second derivative decides what kind of point it is:
+\[
+\frac{d^{2}y}{dx^{2}}<0\ \Rightarrow\ \text{local maximum},\qquad
+\frac{d^{2}y}{dx^{2}}>0\ \Rightarrow\ \text{local minimum}.
+\]
+The general procedure has five steps: define the decision variable and the
+objective function from the engineering statement; differentiate once;
+set the derivative to zero and solve; confirm the type with the second
+derivative; evaluate the objective and interpret the number with its units.
+
+\begin{example}
+The production cost of a component is $C(x)=x^{2}-20x+150$. Find the quantity
+$x$ that minimises the cost and the minimum cost.
+\end{example}
+
+\Solution
+\[
+\frac{dC}{dx}=2x-20=0\quad\Longrightarrow\quad x=10.
+\]
+The second derivative is
+\[
+\frac{d^{2}C}{dx^{2}}=2>0,
+\]
+so $x=10$ is a minimum. The minimum cost is
+\[
+C(10)=10^{2}-20(10)+150=100-200+150=50.
+\]
+
+\Verify
+Complete the square:
+$C(x)=x^{2}-20x+150=(x-10)^{2}+50$. The squared term is never negative, and
+is zero only at $x=10$, so the least possible cost is 50. Both tests agree.
+
+\begin{finalanswer}
+\FinalAnswerLabel $x=10$ units; minimum cost $C=50$ cost units.
+\end{finalanswer}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.46\textwidth]{figures/cost_curve.png}
+\caption{A cost curve of the form $C(x)=k/x+cx$. The minimum sits where the decreasing setup cost and the increasing running cost balance, and the second derivative there is positive.}
+\label{fig:costcurve}
+\end{figure}
+
+\begin{example}
+The cost function is $C(x)=2x^{2}-16x+100$. Find the derivative, the quantity
+that minimises the cost, and the minimum cost.
+\end{example}
+
+\Solution
+\[
+\frac{dC}{dx}=4x-16=0\quad\Longrightarrow\quad x=4.
+\]
+The second derivative is $8>0$, so this is a minimum. Then
+\[
+C(4)=2(4)^{2}-16(4)+100=32-64+100=68.
+\]
+
+\Verify
+Complete the square: $C(x)=2(x-4)^{2}+68$, which can never fall below 68 and
+reaches 68 only at $x=4$. The two routes give the same quantity and cost.
+
+\begin{finalanswer}
+\FinalAnswerLabel $C'(x)=4x-16$; $x=4$ units; minimum cost $68$.
+\end{finalanswer}
+
+\begin{remark}
+The second derivative test fails when $f''(x)=0$: the point may be a maximum, a
+minimum or an inflection. On an engineering domain with endpoints, such as a
+production range $0\le x\le50$, the minimum may also occur at an endpoint, so
+the objective is checked at the stationary points and at both ends.
+\end{remark}
+
+\section{Optimisation with a constraint}
+
+A design problem usually carries a constraint: a length of material, a
+perimeter, a volume. The constraint is used to eliminate one variable, and the
+problem becomes a one-variable optimisation.
+
+\begin{example}
+A rectangular enclosure is to be fenced on three sides, the fourth side being
+a wall. If $100$ m of fencing is available, find the dimensions that give the
+largest enclosed area.
+\end{example}
+
+\Solution
+Let $x$ be the length of each of the two sides perpendicular to the wall. The
+remaining side parallel to the wall has length $100-2x$, and the area is
+\[
+A(x)=x(100-2x)=100x-2x^{2}.
+\]
+Differentiate and set to zero:
+\[
+A'(x)=100-4x=0\quad\Longrightarrow\quad x=25,
+\qquad
+A''(x)=-4<0,
+\]
+so $x=25$ gives a maximum. The side along the wall is $100-2(25)=50$ m, and the
+area is
+\[
+A(25)=100(25)-2(25)^{2}=2500-1250=1250\ \text{m}^{2}.
+\]
+
+\Verify
+Complete the square:
+$A(x)=100x-2x^{2}=-2(x-25)^{2}+1250$. The negative squared term has its
+largest value when it is zero, at $x=25$, giving $1250$ m$^2$ as the maximum.
+The resources used are $2(25)+50=100$ m of fencing, exactly the budget.
+
+\begin{finalanswer}
+\FinalAnswerLabel $25$ m by $50$ m, maximum area $1250$ m$^{2}$.
+\end{finalanswer}
+
+\section{Maximum power transfer}
+
+\begin{example}
+A DC source of constant e.m.f.\ $V$ has internal resistance $r$. Its power
+delivered to a load resistance $R$ is
+\[
+P=\frac{V^{2}R}{(R+r)^{2}}.
+\]
+Find the load resistance that maximises $P$ and the maximum power.
+\end{example}
+
+\begin{assumptionbox}
+\AssumptionLabel The e.m.f.\ $V$ and the internal resistance $r$ are treated
+as constants, independent of the current drawn, and the load is purely
+resistive so that all power delivered to $R$ is dissipated there.
+\end{assumptionbox}
+
+\Solution
+Treat $V$ and $r$ as constants and differentiate with respect to $R$ by the
+quotient rule:
+\[
+\frac{dP}{dR}
+=V^{2}\frac{(R+r)^{2}-R\cdot2(R+r)}{(R+r)^{4}}
+=V^{2}\frac{r-R}{(R+r)^{3}}.
+\]
+Setting $\dfrac{dP}{dR}=0$ gives $R=r$. The derivative is positive for $R<r$ and
+negative for $R>r$, so the point is a maximum. Substituting $R=r$,
+\[
+P_{\max}=\frac{V^{2}r}{(2r)^{2}}=\frac{V^{2}}{4r}.
+\]
+
+\Verify
+Write the power as
+$P=\dfrac{V^{2}}{(R+r)^{2}/R}=\dfrac{V^{2}}{R+2r+r^{2}/R}$. The denominator is
+smallest, and $P$ largest, when $R+r^{2}/R$ is smallest; by AM-GM that sum is
+at least $2\sqrt{R\cdot r^{2}/R}=2r$, with equality at $R=r$. The same maximum
+$V^{2}/(4r)$ follows.
+
+\begin{finalanswer}
+\FinalAnswerLabel $R=r$, \quad $P_{\max}=\dfrac{V^{2}}{4r}$.
+\end{finalanswer}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.46\textwidth]{figures/power_curve.png}
+\caption{Power delivered to a load resistance $R$ for a source of internal resistance $r$ and fixed e.m.f. The peak is at $R=r$, where the delivered power is $V^{2}/(4r)$.}
+\label{fig:powercurve}
+\end{figure}
+
+\section{Least material for a tank}
+
+\begin{example}
+A closed cylindrical tank is to hold a fixed volume $V$. Find the radius and
+height that use the least material.
+\end{example}
+
+\begin{assumptionbox}
+\AssumptionLabel The wall and the two ends are treated as thin sheets of
+uniform thickness, so the material used is proportional to the total surface
+area and no allowance is made for seams or overlaps.
+\end{assumptionbox}
+
+\Solution
+The tank has a base, a lid and curved sides, so its surface area is
+\[
+S=2\pi r^{2}+2\pi rh.
+\]
+The volume constraint $V=\pi r^{2}h$ gives $h=V/(\pi r^{2})$. Substituting,
+\[
+S(r)=2\pi r^{2}+\frac{2V}{r}.
+\]
+Differentiate and set to zero:
+\[
+S'(r)=4\pi r-\frac{2V}{r^{2}}=0
+\quad\Longrightarrow\quad 4\pi r^{3}=2V
+\quad\Longrightarrow\quad r^{3}=\frac{V}{2\pi},
+\]
+so
+\[
+r=\left(\frac{V}{2\pi}\right)^{1/3}.
+\]
+From the volume constraint, and using $V=2\pi r^{3}$,
+\[
+h=\frac{V}{\pi r^{2}}=\frac{2\pi r^{3}}{\pi r^{2}}=2r.
+\]
+
+\Verify
+The second derivative
+$S''(r)=4\pi+\dfrac{4V}{r^{3}}>0$ confirms a minimum. The height relation
+follows again from the condition $4\pi r=2V/r^{2}$ together with $V=\pi r^{2}h$:
+the left side is the rate at which the end area grows and the right side is
+the rate at which the curved area shrinks, and at the optimum they balance.
+Both routes give $h=2r$, the same shape for every volume.
+
+\begin{finalanswer}
+\FinalAnswerLabel $r=\left(\dfrac{V}{2\pi}\right)^{1/3}$, \quad $h=2r$.
+\end{finalanswer}
+
+\section{Applications in electrical and power engineering}
+
+Power loss in a conductor is $P=I^{2}R$, with $I$ the current and $R$ the
+resistance. Choosing a larger cross-section lowers $R$ and the loss, but costs
+more material, so the total cost carries a term that grows with the
+cross-section and a term that falls with it; the minimum is found by
+differentiation exactly as above.
+
+Other uses recur in power systems: the maximum power transfer theorem for
+matching a load to a source; economic power dispatch, which shares demand among
+generators at minimum fuel cost; optimal transformer operation around the load
+at which losses are smallest; generator scheduling; reduction of transmission
+losses; and energy management. In all of them the objective is written as a
+function, the constraints are written as equations, and calculus or linear
+algebra finds the choice.
+
+\section{Applications in mechanical and civil engineering}
+
+The same structure appears in the mechanical and civil areas:
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt]
+\item choosing the minimum material that still satisfies a strength requirement;
+\item designing a beam for the largest load-bearing capacity at a given depth;
+\item minimising friction and mechanical losses in machine parts;
+\item optimising the dimensions of machine components;
+\item minimising construction costs for a given floor area or span;
+\item improving structural stability and safety while keeping the section small.
+\end{itemize}
+In each case the objective (cost, mass, deflection, stress) is differentiated
+with respect to the dimensions, the constraint is substituted, and the second
+derivative confirms the choice.
+
+\section{Design constraints}
+
+An optimisation is only valid when its answer satisfies the design limits. A
+solution is acceptable only when it meets the requirements and the constraints
+at once:
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt]
+\item maximum allowable stress;
+\item minimum safety factor;
+\item available material quantity;
+\item maximum operating temperature;
+\item voltage and current limits;
+\item budget restrictions;
+\item space and dimensional limits.
+\end{itemize}
+
+A constraint can be checked after finding the stationary point; if the
+unconstrained optimum violates the constraint, the best feasible choice sits on
+the boundary defined by the constraint. That is the case where a multiplier
+method is used to attach the constraint to the objective.
+
+\begin{remark}
+The optimisation examples in this chapter each involve one decision variable
+after the constraint has been substituted. When two or more decision variables
+remain, the conditions become $\partial f/\partial x=0$ and
+$\partial f/\partial y=0$ simultaneously, and the second-derivative test in
+several variables decides the type of the stationary point.
+\end{remark}
+
+\section{Formula guide and key relations}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.4cm}p{5.3cm}p{4.7cm}@{}}
+\toprule
+Formula & Use when & Common pitfall \\
+\midrule
+$f'(x)=0$ &
+\textbf{a maximum or minimum is asked} for a quantity that depends on one variable &
+stopping at the stationary point without checking the second derivative \\
+$f''(x)<0$ maximum, $f''(x)>0$ minimum &
+classifying a stationary point &
+treating $f''=0$ as a minimum; it needs a further test \\
+$A(x)=x(\text{perimeter}-2x)$ &
+a perimeter is shared by two equal sides and one opposite side &
+forgetting that the constraint removes one side, not two \\
+$P=V^{2}R/(R+r)^{2}$ &
+a load and a source with internal resistance are given &
+setting $R$ equal to $r$ without checking that the derivative changes sign \\
+$r^{3}=V/(2\pi)$ for a closed cylinder &
+least surface area of a closed cylinder at fixed volume &
+dropping the lid term, which changes the optimum to $h=r$ for an open tank \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{In-Betweens}
+
+\begin{itemize}[leftmargin=1.2em, itemsep=4pt]
+\item The optimum of a function may be a boundary point rather than a stationary
+point when the domain is limited.
+\item In a constrained problem the constraint is used to eliminate a variable
+before differentiation; it is not differentiated away.
+\item $P=VI\cos\phi$ and $P=I^{2}R$ are different faces of the same loss
+accounting; the first is the delivered power in an AC circuit with power factor.
+\item Efficiency is $\eta=P_{\text{out}}/P_{\text{in}}$; maximising output power
+is not the same as maximising efficiency, and the two optima differ.
+\item A safety factor is a ratio of strength to applied load; a design may be
+optimum and still fail if the safety factor is below the required limit.
+\item In least material problems, the optimum is often where the marginal cost
+of one term equals the marginal saving of the other.
+\end{itemize}
+
+\section{Flashcards}
+
+\flashcard{What are the two conditions for a minimum at a stationary point?}{$f'(x)=0$ and $f''(x)>0$.}
+
+\flashcard{How is a constrained optimisation reduced to one variable?}{Use the constraint equation to eliminate one variable, then differentiate the resulting function.}
+
+\flashcard{What load resistance maximises power delivered by a source of internal resistance $r$?}{$R=r$, the maximum power transfer condition.}
+
+\flashcard{What is the maximum power from a source $V$ with internal resistance $r$?}{$P_{\max}=V^{2}/(4r)$.}
+
+\flashcard{For a closed cylindrical tank of fixed volume, how do $r$ and $h$ relate at minimum surface area?}{$h=2r$, with $r^{3}=V/(2\pi)$.}
+
+\flashcard{Why check design constraints after optimising?}{An unconstrained optimum that violates a limit is not an acceptable design; the feasible optimum lies on the constraint.}
+\appendix
+\chapter{Practice Examination Questions}
+
+These questions cover the examinable scope of the course. Each is worked in full
+with an independent check, and the solution follows the same conventions as the
+worked examples of the chapters.
+
+\section{Linear algebra and linear systems}
+
+\begin{example}
+Solve the system
+\[
+x+y+z=6,\qquad 2x-y+z=3,\qquad x+2y-z=2
+\]
+by the matrix inverse.
+\end{example}
+
+\Solution
+In matrix form $AX=B$ with
+\[
+A=\begin{bmatrix}1&1&1\\2&-1&1\\1&2&-1\end{bmatrix},\quad
+B=\begin{bmatrix}6\\3\\2\end{bmatrix}.
+\]
+Expand the determinant along the first row:
+\[
+|A|=1(1-2)-1(-2-1)+1(4+1)=-1+3+5=7.
+\]
+The cofactor matrix is
+\[
+C=\begin{bmatrix}-1&3&5\\3&-2&-1\\2&1&-3\end{bmatrix},
+\qquad
+\operatorname{adj}(A)=C^{T}=\begin{bmatrix}-1&3&2\\3&-2&1\\5&-1&-3\end{bmatrix}.
+\]
+Hence
+\[
+X=\frac17\begin{bmatrix}-1&3&2\\3&-2&1\\5&-1&-3\end{bmatrix}
+\begin{bmatrix}6\\3\\2\end{bmatrix}
+=\frac17\begin{bmatrix}7\\14\\21\end{bmatrix}
+=\begin{bmatrix}1\\2\\3\end{bmatrix}.
+\]
+So $x=1$, $y=2$, $z=3$.
+
+\Verify
+Substitute into the three equations: $1+2+3=6$,
+$2(1)-2+3=3$, and $1+2(2)-3=2$. All three hold.
+
+\begin{finalanswer}
+\FinalAnswerLabel $x=1$, $y=2$, $z=3$.
+\end{finalanswer}
+
+\begin{example}
+Find the centre and radius of the circle
+\[
+x^{2}+y^{2}+6x-8y-11=0.
+\]
+\end{example}
+
+\Solution
+Complete the square in each variable:
+\[
+(x^{2}+6x+9)+(y^{2}-8y+16)=11+9+16,
+\]
+that is
+\[
+(x+3)^{2}+(y-4)^{2}=36.
+\]
+The centre is $(-3,4)$ and the radius is $\sqrt{36}=6$.
+
+\Verify
+Expand $(x+3)^2+(y-4)^2=36$:
+$x^2+6x+9+y^2-8y+16=36$, so $x^2+y^2+6x-8y-11=0$, the original equation.
+The point $(3,4)$ on the right of the centre also satisfies the original:
+$9+16+18-32-11=0$.
+
+\begin{finalanswer}
+\FinalAnswerLabel centre $(-3,4)$, radius $6$.
+\end{finalanswer}
+
+\section{Geometry and planes in space}
+
+\begin{example}
+Find the distance from the point $(2,-1,3)$ to the plane $x+2y+2z=13$.
+\end{example}
+
+\Solution
+With $a=1$, $b=2$, $c=2$, $d=13$, and $(x_0,y_0,z_0)=(2,-1,3)$,
+\[
+D=\frac{|1(2)+2(-1)+2(3)-13|}{\sqrt{1^{2}+2^{2}+2^{2}}}
+=\frac{|2-2+6-13|}{3}=\frac{7}{3}.
+\]
+
+\Verify
+The foot of the perpendicular is
+\[
+(2,-1,3)-\frac{-7}{9}(1,2,2)
+=\left(\tfrac{25}{9},\tfrac{5}{9},\tfrac{41}{9}\right),
+\]
+which lies on the plane: $\tfrac{25}{9}+\tfrac{10}{9}+\tfrac{82}{9}
+=\tfrac{117}{9}=13$. The distance from the point to this foot is
+$\sqrt{(7/9)^2+(14/9)^2+(14/9)^2}=\tfrac{21}{9}=\tfrac73$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $D=\dfrac73\approx2.33$ units.
+\end{finalanswer}
+
+\section{Eigenvalues and eigenvectors}
+
+\begin{example}
+Find the eigenvalues and eigenvectors of
+\[
+A=\begin{bmatrix}6&2\\2&3\end{bmatrix}.
+\]
+\end{example}
+
+\Solution
+\[
+\det(A-\lambda I)=(6-\lambda)(3-\lambda)-4=\lambda^{2}-9\lambda+14
+=(\lambda-7)(\lambda-2).
+\]
+So $\lambda_1=7$ and $\lambda_2=2$.
+
+For $\lambda=7$: $A-7I=\begin{bmatrix}-1&2\\2&-4\end{bmatrix}$, giving
+$-x_1+2x_2=0$, so $\mathbf{x}=(2,1)$.
+
+For $\lambda=2$: $A-2I=\begin{bmatrix}4&2\\2&1\end{bmatrix}$, giving
+$2x_1+x_2=0$, so $\mathbf{x}=(1,-2)$.
+
+\Verify
+$A(2,1)=(12+2,4+3)=(14,7)=7(2,1)$ and
+$A(1,-2)=(6-4,2-6)=(2,-4)=2(1,-2)$. The trace $6+3=9$ equals $7+2$, and the
+determinant $18-4=14$ equals $7\cdot2$.
+
+\begin{finalanswer}
+\FinalAnswerLabel $\lambda=7$ with $(2,1)$;\quad $\lambda=2$ with $(1,-2)$.
+\end{finalanswer}
+
+\section{Coordinate transformation}
+
+\begin{example}
+Convert the cylindrical point $(2,\pi/6,-3)$ to Cartesian coordinates.
+\end{example}
+
+\Solution
+\[
+x=2\cos\frac{\pi}{6}=2\cdot\frac{\sqrt3}{2}=\sqrt3,\qquad
+y=2\sin\frac{\pi}{6}=2\cdot\frac12=1,\qquad z=-3.
+\]
+The Cartesian point is $(\sqrt3,1,-3)$.
+
+\Verify
+$\sqrt{(\sqrt3)^2+1^2}=\sqrt{3+1}=2$ and
+$\tan^{-1}(1/\sqrt3)=30^\circ=\pi/6$, returning the cylindrical input.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(2,\pi/6,-3)=(\sqrt3,1,-3)$.
+\end{finalanswer}
+
+\begin{example}
+Convert the Cartesian point $(2,2,2\sqrt2)$ to spherical coordinates.
+\end{example}
+
+\Solution
+\[
+r=\sqrt{2^{2}+2^{2}+(2\sqrt2)^{2}}=\sqrt{4+4+8}=\sqrt{16}=4.
+\]
+Then
+\[
+\theta=\cos^{-1}\!\left(\frac{2\sqrt2}{4}\right)=\cos^{-1}\!\left(\frac{1}{\sqrt2}\right)=45^\circ,
+\qquad
+\phi=\tan^{-1}\!\left(\frac{2}{2}\right)=45^\circ.
+\]
+The spherical point is $(4,45^\circ,45^\circ)$.
+
+\Verify
+$4\sin45^\circ\cos45^\circ=4\cdot\frac{1}{\sqrt2}\cdot\frac{1}{\sqrt2}=2$,
+$4\sin45^\circ\sin45^\circ=2$, and $4\cos45^\circ=2\sqrt2$, returning the
+original triple.
+
+\begin{finalanswer}
+\FinalAnswerLabel $(2,2,2\sqrt2)=(4,45^\circ,45^\circ)$.
+\end{finalanswer}
+
+\section{Partial derivatives and optimisation}
+
+\begin{example}
+Find all first and second partial derivatives of $f(x,y)=4x^{2}+3xy+2y^{2}$.
+\end{example}
+
+\Solution
+First derivatives:
+\[
+f_x=8x+3y,\qquad f_y=3x+4y.
+\]
+Differentiating again,
+\[
+f_{xx}=8,\qquad f_{yy}=4,\qquad f_{xy}=3,\qquad f_{yx}=3.
+\]
+The mixed partials agree.
+
+\Verify
+Differentiating $f_x=8x+3y$ with respect to $y$ gives 3, and differentiating
+$f_y=3x+4y$ with respect to $x$ gives 3, so $f_{xy}=f_{yx}$. The pure second
+derivatives come from the coefficients: $8x$ differentiates to 8 and $4y$ to 4.
+
+\begin{finalanswer}
+\FinalAnswerLabel $f_x=8x+3y$, $f_y=3x+4y$, $f_{xx}=8$, $f_{yy}=4$, $f_{xy}=f_{yx}=3$.
+\end{finalanswer}
+
+\begin{example}
+Find the directional derivative of $f(x,y)=x^{2}y$ at $(2,1)$ in the direction
+of $\mathbf{a}=\mathbf{i}+\mathbf{j}$.
+\end{example}
+
+\Solution
+The gradient is $\nabla f=(2xy,\ x^{2})$, so at $(2,1)$ it is $(4,4)$. The
+direction vector has length $|\mathbf{a}|=\sqrt2$, so
+\[
+\mathbf{u}=\left(\frac1{\sqrt2},\frac1{\sqrt2}\right)
+\]
+and
+\[
+D_{\mathbf{u}}f=\nabla f\cdot\mathbf{u}
+=4\cdot\frac1{\sqrt2}+4\cdot\frac1{\sqrt2}
+=\frac{8}{\sqrt2}=4\sqrt2\approx5.66.
+\]
+
+\Verify
+The gradient at $(2,1)$ is $(4,4)$, whose magnitude is $\sqrt{32}=4\sqrt2$. The
+given direction $\mathbf{a}=(1,1)$ is parallel to it, so the directional
+derivative must equal the full gradient magnitude, which it does.
+
+\begin{finalanswer}
+\FinalAnswerLabel $D_{\mathbf{u}}f=4\sqrt2\approx5.66$.
+\end{finalanswer}
+
+\begin{example}
+A rectangle has perimeter $40$ cm. Find the dimensions that give the largest
+area.
+\end{example}
+
+\Solution
+Let the sides be $x$ and $20-x$, since $2(x+(20-x))=40$. The area is
+\[
+A(x)=x(20-x)=20x-x^{2}.
+\]
+Then
+\[
+A'(x)=20-2x=0\quad\Longrightarrow\quad x=10,\qquad A''(x)=-2<0,
+\]
+so $x=10$ gives a maximum. Both sides are 10 cm, a square, and
+\[
+A=10\times10=100\ \text{cm}^{2}.
+\]
+
+\Verify
+Complete the square: $A(x)=100-(x-10)^{2}$, which is at most 100 and equals
+100 only at $x=10$. The same optimum is reached.
+
+\begin{finalanswer}
+\FinalAnswerLabel a square of side $10$ cm, maximum area $100$ cm$^2$.
+\end{finalanswer}
+
+\chapter{Units, Angles and Conversions}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & From & To \\
+\midrule
+Angle & 1 radian & $57.2958^\circ$ \\
+Angle & 1 degree & $0.0174533$ rad \\
+Length & 1 inch & $2.54$ cm \\
+Length & 1 foot & $0.3048$ m \\
+Length & 1 mile & $1.609$ km \\
+Area & 1 hectare & $10^{4}$ m$^{2}$ \\
+Volume & 1 litre & $10^{-3}$ m$^{3}$ \\
+Force & 1 kilogram-force & $9.80665$ N \\
+Force & 1 pound-force & $4.4482$ N \\
+Pressure & 1 pascal & 1 N/m$^{2}$ = 1 kg/(m\,s$^{2}$) \\
+Pressure & 1 megapascal & $10^{6}$ Pa = 1 N/mm$^{2}$ \\
+Pressure & 1 bar & $10^{5}$ Pa \\
+Energy & 1 kilowatt-hour & $3.6\times10^{6}$ J \\
+Energy & 1 electronvolt & $1.602\times10^{-19}$ J \\
+Power & 1 horsepower & $745.7$ W \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Constant & Value \\
+\midrule
+$\pi$ & $3.14159\ldots$ \\
+$e$ & $2.71828\ldots$ \\
+$g$ at the surface of the Earth & $9.81$ m/s$^{2}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\chapter{Video and Reference Sources}
+
+\section*{Selected video sources}
+
+The videos below were watched through their transcripts and used to check the
+explanations and methods in this book. Titles, channels and links are given as
+published.
+
+\begin{sloppypar}
+\begin{itemize}[leftmargin=1.2em, itemsep=3pt]
+\item The Organic Chemistry Tutor, \emph{Inverse of a 3x3 Matrix},
+\url{https://www.youtube.com/watch?v=Fg7_mv3izR0}. Augmented matrix row
+reduction as a second route to the inverse.
+\item Patrick J, \emph{Finding the Inverse of a 3 x 3 Matrix using Determinants
+and Cofactors}, \url{https://www.youtube.com/watch?v=YvjkPF6C_LI}. Cofactor and
+adjoint method, closely matching the lecture method.
+\item Prime Newtons, \emph{3 x 3 eigenvalues and eigenvectors},
+\url{https://www.youtube.com/watch?v=qa9fI6qvUQY}. The characteristic polynomial
+route to a $3\times3$ eigenproblem.
+\item SkanCity Academy, \emph{Eigenvalues and Eigenvectors of a 3x3 Matrix},
+\url{https://www.youtube.com/watch?v=miWJw3m-rkw}. Full lesson on the same
+order of matrix.
+\item The Organic Chemistry Tutor, \emph{Midpoint Formula},
+\url{https://www.youtube.com/watch?v=pzDfd8NXRXk}. Midpoint as the average of
+the endpoint coordinates.
+\item bprp calculus basics, \emph{Rectangular, cylindrical, and spherical
+coordinates}, \url{https://www.youtube.com/watch?v=_7Gt3Lla1pk}. Conversions
+built from the three dimensional picture.
+\item The Organic Chemistry Tutor, \emph{Polar Coordinates Basic Introduction},
+\url{https://www.youtube.com/watch?v=aSdaT62ndYE}. Plotting polar points and
+converting to rectangular coordinates.
+\item The Organic Chemistry Tutor, \emph{Partial Derivatives, Multivariable
+Calculus}, \url{https://www.youtube.com/watch?v=JAf_aSIJryg}. Treating the
+other variable as constant.
+\end{itemize}
+\end{sloppypar}
+
+\section*{Books and printed references}
+
+\begin{itemize}[leftmargin=1.2em, itemsep=3pt]
+\item E. Kreyszig, \emph{Advanced Engineering Mathematics}, 10th edition, Wiley.
+\item K. A. Stroud, \emph{Engineering Mathematics}, Industrial Press.
+\item B. S. Grewal, \emph{Higher Engineering Mathematics}, Khanna Publishers.
+\item G. Strang, \emph{Introduction to Linear Algebra}, Wellesley-Cambridge Press.
+\item G. B. Thomas, \emph{Thomas' Calculus}, Pearson.
+\item J. Stewart, \emph{Calculus: Early Transcendentals}, Cengage.
+\item S. S. Rao, \emph{Mechanical Vibrations}, Pearson.
+\item F. P. Beer, E. R. Johnston, J. T. DeWolf and D. F. Mazurek,
+\emph{Mechanics of Materials}, McGraw-Hill.
+\item G. B. Arfken, H. J. Weber and F. E. Harris, \emph{Mathematical Methods for
+Physicists}, Academic Press.
+\end{itemize}
+
+\end{document}
